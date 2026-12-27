@@ -31,18 +31,17 @@ function needGh() {
   if (r.status !== 0) fail('GitHub CLI is not signed in. Run: gh auth login')
 }
 
-const ESBUILD = join(ROOT, 'node_modules', 'esbuild', 'bin', 'esbuild')
-
-function build() {
-  run(process.execPath, [ESBUILD, 'src/worker.js', '--bundle', '--format=esm', '--outfile=dist/worker.js', '--minify'])
+async function build() {
+  const { build: esbuild } = await import('esbuild')
+  await esbuild({ entryPoints: [join(ROOT, 'src/worker.js')], bundle: true, format: 'esm', outfile: join(ROOT, 'dist/worker.js'), minify: true, logLevel: 'info' })
 }
 
 function cleanMarkdown(s) {
   return String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim()
 }
 
-function check() {
-  build()
+async function check() {
+  await build()
   const html = readFileSync(join(ROOT, 'public/index.html'), 'utf8')
   const m = /<script>([\s\S]*?)<\/script>/.exec(html)
   if (!m) fail('public/index.html: inline script not found')
@@ -121,9 +120,9 @@ function help() {
 }
 
 const [cmd = 'help', ...rest] = process.argv.slice(2)
-if (cmd === 'build') build()
+if (cmd === 'build') await build()
 else if (cmd === 'test') run(process.execPath, ['--test', 'tests/'])
-else if (cmd === 'check') check()
+else if (cmd === 'check') await check()
 else if (cmd === 'feature') newBranch('feat', rest)
 else if (cmd === 'fix') newBranch('fix', rest)
 else if (cmd === 'pr') pr(rest)
