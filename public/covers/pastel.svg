@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8ffd9"/><stop offset=".5" stop-color="#ffd1ec"/><stop offset="1" stop-color="#b9b0ff"/></linearGradient>
+<linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8b8"/><stop offset=".55" stop-color="#ffb3e6"/><stop offset="1" stop-color="#9b8cff"/></linearGradient>
+<filter id="gl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect width="200" height="200" fill="url(#bg)"/>
+<g stroke="#fff" stroke-width="7" opacity=".35"><line x1="-10" y1="40" x2="80" y2="-30"/><line x1="120" y1="210" x2="220" y2="130"/></g>
+<circle cx="100" cy="96" r="50" fill="#fff" opacity=".55" filter="url(#gl)"/>
+<circle cx="100" cy="96" r="43" fill="url(#sun)"/>
+<g fill="#fff" opacity=".75"><circle cx="74" cy="82" r="4"/><circle cx="128" cy="108" r="3"/><circle cx="110" cy="70" r="2.6"/><circle cx="86" cy="118" r="2.6"/></g>
+<g fill="none" stroke="#fff" stroke-linecap="round" opacity=".85">
+<path d="M-10 138 C 30 120, 60 156, 100 138 S 170 118, 210 140" stroke-width="4"/>
+<path d="M-10 156 C 30 138, 60 174, 100 156 S 170 136, 210 158" stroke-width="3" opacity=".7"/>
+<path d="M-10 174 C 30 156, 60 192, 100 174 S 170 154, 210 176" stroke-width="2.2" opacity=".5"/>
+</g>
+<g fill="#5cf3ff"><circle cx="36" cy="44" r="3.4"/><circle cx="164" cy="52" r="2.8"/><circle cx="152" cy="30" r="2"/></g>
+<g fill="#ffb3f0"><circle cx="28" cy="110" r="2.6"/><circle cx="172" cy="112" r="3"/></g>
+<path d="M150 74 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#fff"/>
+<path d="M44 74 l2.4 5.5 5.5 2.4 -5.5 2.4 -2.4 5.5 -2.4 -5.5 -5.5 -2.4 5.5 -2.4z" fill="#fff"/>
+</svg>

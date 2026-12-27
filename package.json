@@ -1,0 +1,25 @@
+{
+  "name": "bufftiles",
+  "version": "1.0.0",
+  "description": "BuffTiles — open-source arcade rhythm game (Tiles Hop style) for PC and mobile browsers, hosted on Cloudflare Workers.",
+  "license": "MIT",
+  "private": false,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/worker.js --bundle --format=esm --outfile=dist/worker.js --minify",
+    "dev": "wrangler dev --port 8787",
+    "check": "node tools/bt.mjs check",
+    "test": "node --test tests/",
+    "feature": "node tools/bt.mjs feature",
+    "fix": "node tools/bt.mjs fix",
+    "pr": "node tools/bt.mjs pr",
+    "release": "node tools/bt.mjs release"
+  },
+  "dependencies": {
+    "@freebuff/auth": "latest"
+  },
+  "devDependencies": {
+    "esbuild": "latest",
+    "wrangler": "latest"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "BuffTiles — Rhythm Game on PC",
+  "short_name": "BuffTiles",
+  "description": "Free arcade rhythm game on PC: hop from tile to tile to the beat of 38 songs (hardstyle, rap, country, 200–900 BPM series), 3 human difficulties, a real tutorial, Play My Song and an online leaderboard.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0618",
+  "theme_color": "#1a0d47",
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

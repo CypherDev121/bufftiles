@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0518"/><stop offset=".5" stop-color="#3b0a3f"/><stop offset="1" stop-color="#7a0a2e"/></linearGradient>
+
+<filter id="gl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect width="200" height="200" fill="url(#bg)"/>
+
+<g fill="none" stroke="#f43f5e" stroke-width="3"><circle cx="100" cy="128" r="34" opacity=".55"/><circle cx="100" cy="128" r="48" opacity=".38"/><circle cx="100" cy="128" r="62" opacity=".25"/></g>
+<circle cx="100" cy="128" r="54" fill="#fb7185" opacity=".35" filter="url(#gl)"/>
+<polyline points="62,8 92,44 74,52 106,88 92,94 118,118" fill="none" stroke="#fde047" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="62,8 92,44 74,52 106,88 92,94 118,118" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="146,14 128,44 142,50 122,82" fill="none" stroke="#fde047" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>
+<g transform="translate(100 130)"><rect x="-36" y="-36" width="72" height="72" rx="12" fill="#180a22" stroke="#f43f5e" stroke-width="4"/><circle r="24" fill="#2a0f36" stroke="#fde047" stroke-width="3.4"/><circle r="13" fill="#0d0514" stroke="#fb7185" stroke-width="2.4"/><circle r="5" fill="#fde047"/></g>
+<g fill="#f43f5e" opacity=".8"><polygon points="20,180 34,160 40,178"/><polygon points="160,176 172,154 178,172"/></g>
+<g fill="#fecdd3" opacity=".85"><circle cx="24" cy="48" r="2.2"/><circle cx="52" cy="24" r="1.6"/><circle cx="170" cy="40" r="2"/><circle cx="186" cy="86" r="1.6"/><circle cx="30" cy="96" r="1.6"/><circle cx="150" cy="104" r="1.4"/></g>
+</svg>

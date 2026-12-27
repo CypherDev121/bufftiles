@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07040a"/><stop offset=".5" stop-color="#33090f"/><stop offset="1" stop-color="#6b0d12"/></linearGradient>
+
+<filter id="gl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect width="200" height="200" fill="url(#bg)"/>
+
+<circle cx="100" cy="162" r="64" fill="#ef4444" opacity=".35" filter="url(#gl)"/>
+<g fill="none" stroke="#ef4444" stroke-width="3.4" opacity=".8"><path d="M22 190 Q 100 136 178 190"/><path d="M38 194 Q 100 152 162 194" opacity=".7"/></g>
+<g stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"><line x1="0" y1="52" x2="58" y2="34"/><line x1="142" y1="40" x2="200" y2="22"/><line x1="0" y1="86" x2="36" y2="76"/><line x1="170" y1="74" x2="200" y2="66"/></g>
+<g fill="none" stroke="#ef4444" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity=".9"><polyline points="0,120 30,108 20,126 56,112 44,132 80,116"/><polyline points="200,118 170,106 180,124 146,110 158,130 122,114"/></g>
+<polyline points="112,10 86,58 108,64 78,112 100,116 82,146" fill="none" stroke="#fff" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="112,10 86,58 108,64 78,112 100,116 82,146" fill="none" stroke="#fef08a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<g fill="#fff"><polygon points="140,150 154,158 140,166 132,158"/><polygon points="60,156 70,161 60,168 54,161"/></g>
+<g fill="#fecaca" opacity=".85"><circle cx="30" cy="34" r="2"/><circle cx="64" cy="20" r="1.4"/><circle cx="150" cy="26" r="1.6"/><circle cx="180" cy="52" r="2"/><circle cx="100" cy="40" r="1.2"/></g>
+</svg>

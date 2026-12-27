@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b1d9a"/><stop offset=".55" stop-color="#7b3df0"/><stop offset="1" stop-color="#ff6ec7"/></linearGradient><linearGradient id="tl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9af7ff"/><stop offset="1" stop-color="#6d5cff"/></linearGradient><radialGradient id="ball" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f6e9ff"/><stop offset="1" stop-color="#d9a8ff"/></radialGradient></defs>
+<rect width="200" height="200" fill="url(#bg)"/>
+<circle cx="100" cy="96" r="78" fill="#ffffff" opacity=".08"/>
+<g opacity=".55" fill="#fff"><circle cx="34" cy="42" r="2"/><circle cx="166" cy="36" r="1.6"/><circle cx="176" cy="118" r="2"/><circle cx="22" cy="118" r="1.5"/><path d="M40 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M160 150l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z"/></g>
+<polygon points="100,136 158,162 100,188 42,162" fill="#1b0d4d" opacity=".7"/>
+<polygon points="100,124 152,148 100,172 48,148" fill="url(#tl)"/>
+<polygon points="100,132 138,149 100,166 62,149" fill="none" stroke="#fff" stroke-width="2.4" opacity=".85"/>
+<polygon points="100,138 122,149 100,160 78,149" fill="#fff" opacity=".35"/>
+<circle cx="100" cy="96" r="30" fill="url(#ball)"/>
+<circle cx="100" cy="96" r="30" fill="none" stroke="#ff6ec7" stroke-width="3" opacity=".7"/>
+<path d="M88 92a14 12 0 0 1 18-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+<g transform="translate(28 34) rotate(-18)"><rect x="0" y="0" width="26" height="24" rx="6" fill="#ffffff" opacity=".92"/><path d="M15 7l-7 7 7 0-2 6 8-8-7 0z" fill="#7b3df0"/></g>
+<g transform="translate(146 34) rotate(18)"><rect x="0" y="0" width="26" height="24" rx="6" fill="#ffffff" opacity=".92"/><path d="M11 7l7 7-7 0 2 6-8-8 7 0z" fill="#7b3df0"/></g>
+<path d="M46 52q14-16 30-6" fill="none" stroke="#ffe066" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 6"/>
+<path d="M124 46q16-10 30 6" fill="none" stroke="#ffe066" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 6"/>
+</svg>

@@ -1,0 +1,22 @@
+{
+  "name": "bufftiles-dev",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-27",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "site-29ba722c0eb44530ac00e4dd68959310",
+      "database_id": "2866911a-1918-4fd6-9234-14a14eeaf0a2"
+    }
+  ],
+  "vars": {
+    "FREEBUFF_CLIENT_ID": "63f200e4-27a0-4d99-a867-e983cf28b8fb",
+    "FREEBUFF_ISSUER": "https://freebuff.com/oidc",
+    "APP_ORIGIN": "http://localhost:8787"
+  }
+}

@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a0d47">
+<title>BuffTiles — Rhythm Game on PC</title>
+<meta name="description" content="BuffTiles: free arcade rhythm game on PC. Hop from tile to tile to the beat of 38 songs (hardstyle, rap, country, 200-900 BPM), with 3 difficulties, an interactive tutorial, a judgment system and the online leaderboard.">
+<meta name="application-name" content="BuffTiles">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="canonical" href="https://bufftiles-vhqjrw.freebuff.site/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BuffTiles">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:url" content="https://bufftiles-vhqjrw.freebuff.site/">
+<meta property="og:title" content="BuffTiles — Rhythm Game on PC">
+<meta property="og:description" content="Hop from tile to tile to the beat of the music: 38 songs, 3 difficulties, 5 themes, tutorial, judgment system, online leaderboard. Free in your browser.">
+<meta property="og:image" content="https://bufftiles-vhqjrw.freebuff.site/banner.jpg?v=4">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BuffTiles game banner: glowing ball hopping on neon tiles">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BuffTiles — Rhythm Game on PC">
+<meta name="twitter:description" content="Hop from tile to tile to the beat of the music: 38 songs, 3 difficulties, 5 themes, tutorial, judgment system, online leaderboard.">
+<meta name="twitter:image" content="https://bufftiles-vhqjrw.freebuff.site/banner.jpg?v=4">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0618;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:#f7f1ff;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:disabled{cursor:default}
+img{-webkit-user-drag:none}
+#c{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+#brand{position:fixed;left:24px;top:16px;z-index:12;width:236px;height:auto;pointer-events:none;animation:btGlow 4.5s ease-in-out infinite}
+body.playing #brand{display:none}
+#fps{position:fixed;top:14px;right:16px;z-index:80;font-size:11px;font-weight:800;letter-spacing:1px;opacity:.6;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000;pointer-events:none}
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none}
+body.playing #hud{display:block}
+#h{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:42px;font-weight:900;line-height:1;text-shadow:0 0 20px #4ff,0 2px 0 #000;font-variant-numeric:tabular-nums}
+#h small{display:block;margin-top:6px;font-size:12px;letter-spacing:4px;font-weight:800;opacity:.8}
+#now{position:absolute;left:16px;bottom:16px;max-width:60vw;padding:7px 14px;border-radius:999px;background:rgba(10,6,24,.55);border:1px solid rgba(196,165,255,.22);font-size:12px;font-weight:700;letter-spacing:.4px;color:#efe2ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;backdrop-filter:blur(4px)}
+#hint{position:absolute;left:0;right:0;bottom:52px;text-align:center;font-size:12px;font-weight:600;opacity:.75;transition:opacity .6s;text-shadow:0 1px 3px #000}
+#hint.off{opacity:0}
+#hint kbd{display:inline-block;padding:1px 6px;margin:0 2px;border-radius:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);font:inherit;font-size:11px;font-weight:800}
+#menu{position:fixed;inset:0;z-index:10;overflow:hidden;background:radial-gradient(120% 62% at 50% -8%,#6d3df0 0%,#3a1d8f 26%,#1a0d47 56%,#0a0618 100%)}
+#menu::before{content:"";position:absolute;inset:0;background:radial-gradient(42% 30% at 12% 78%,rgba(168,85,247,.22),transparent 70%),radial-gradient(40% 28% at 90% 22%,rgba(255,110,199,.14),transparent 70%);pointer-events:none}
+body.playing #menu{display:none}
+#app{position:relative;height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column}
+#top{display:flex;justify-content:center;gap:10px;padding:12px 14px 2px}
+.pill{display:flex;align-items:center;justify-content:center;gap:7px;height:36px;flex:0 1 136px;padding:0 12px;border-radius:999px;background:linear-gradient(180deg,rgba(74,44,140,.82),rgba(24,13,58,.86));border:1px solid rgba(196,165,255,.16);box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.10);font-weight:800;font-size:15px;letter-spacing:.3px}
+.pill span{font-size:16px;line-height:1}
+.pill b{font-variant-numeric:tabular-nums}
+.pill i{font-style:normal;margin-left:2px;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:rgba(255,224,102,.2);color:#ffe066;font-size:15px;font-weight:900}
+.pill.pop{animation:pl .42s}
+.pill:active{transform:scale(.97)}
+#bLang{flex:0 0 96px}
+@media(max-width:500px){#top{gap:6px;padding:12px 8px 2px}.pill{flex:1 1 0;min-width:0;padding:0 6px;gap:4px;font-size:14px}#bLang{flex:0 0 56px}#bLang span{display:none}}
+#tabs{display:flex;gap:2px;justify-content:space-between;padding:8px 12px 0;overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{position:relative;flex:0 0 auto;padding:9px 5px 11px;font-size:14px;font-weight:800;color:rgba(214,200,255,.62);white-space:nowrap;letter-spacing:.2px;transition:color .2s}
+#tabs button:hover{color:#f3eaff}
+#tabs button.on{color:#fff;text-shadow:0 0 14px rgba(196,165,255,.55)}
+#tabs button.on::after{content:"";position:absolute;left:12%;right:12%;bottom:3px;height:3.5px;border-radius:4px;background:linear-gradient(90deg,#ff6ec7,#ffb86b,#fff27a,#6bffb0,#6bd5ff,#b07cff);box-shadow:0 0 12px rgba(200,120,255,.8)}
+#dbar{display:flex;align-items:center;gap:6px;padding:8px 14px}
+#dbar>div{display:flex;gap:6px}
+.lbl{font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:rgba(205,190,255,.5);margin-right:2px}
+.dchip{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:rgba(22,12,52,.72);border:1px solid rgba(196,165,255,.12);font-size:12px;font-weight:800;color:rgba(222,210,255,.82);white-space:nowrap;transition:.15s}
+.dchip i{font-style:normal;font-size:10.5px;font-weight:700;opacity:.62}
+.dchip:hover{border-color:rgba(196,165,255,.4)}
+.dchip.on{background:linear-gradient(90deg,#ffb3ec,#ffe066,#9bffca,#9bd8ff,#c4a5ff);border-color:#f3e8ff;color:#1a0736;box-shadow:0 0 16px rgba(168,85,247,.4)}
+.dchip.on i{opacity:.75}
+#thCyc{display:flex;align-items:center;gap:6px;margin-left:auto;padding:6px 10px;border-radius:999px;background:rgba(22,12,52,.72);border:1px solid rgba(196,165,255,.12);font-size:11.5px;font-weight:800;color:rgba(222,210,255,.82);white-space:nowrap}
+#thCyc i{width:11px;height:11px;border-radius:50%;display:block;box-shadow:0 0 8px rgba(255,255,255,.35)}
+#thCyc:hover{border-color:rgba(196,165,255,.4)}
+#list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 12px 112px;display:flex;flex-direction:column;gap:11px;scrollbar-width:thin;scrollbar-color:rgba(170,130,255,.35) transparent}
+#list::-webkit-scrollbar{width:6px}
+#list::-webkit-scrollbar-thumb{background:rgba(170,130,255,.3);border-radius:6px}
+.banner{position:relative;display:flex;align-items:center;gap:13px;padding:12px 14px 12px 12px;border-radius:34px;background:radial-gradient(80% 130% at 8% 0%,#a077ff 0%,#7a45f2 38%,#5324cf 100%);border:2px solid rgba(205,175,255,.8);box-shadow:0 0 28px rgba(138,85,255,.42),inset 0 1px 0 rgba(255,255,255,.35);overflow:hidden;flex:none}
+.banner::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 22% 28%,rgba(255,255,255,.3) 0 1.5px,transparent 2px),radial-gradient(circle at 62% 72%,rgba(255,255,255,.25) 0 1.5px,transparent 2px),radial-gradient(circle at 82% 20%,rgba(255,255,255,.22) 0 1px,transparent 1.6px);pointer-events:none}
+.bic{width:64px;height:64px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:32px;background:radial-gradient(circle at 35% 30%,#ffe9a0,#ffb21f 55%,#c96a00);border:3px solid rgba(255,255,255,.75);box-shadow:0 6px 16px rgba(20,0,60,.45),inset 0 -4px 10px rgba(120,50,0,.4);position:relative;z-index:1}
+.btx{flex:1;min-width:0;position:relative;z-index:1}
+.btx b{display:block;font-size:22px;font-weight:900;letter-spacing:.2px;line-height:1.15;text-shadow:0 2px 8px rgba(30,0,80,.5)}
+.btx span{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:rgba(240,232,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hx{flex:none;display:grid;place-items:center;min-width:96px;height:42px;padding:0 16px;font-size:14px;font-weight:900;letter-spacing:.5px;color:#2b1c00;background:linear-gradient(180deg,#ffe866,#f6b900);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));transition:filter .15s,transform .15s;position:relative;z-index:1;white-space:nowrap}
+.hx:hover{filter:brightness(1.07) drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.hx:active{transform:scale(.96)}
+.hx.sm{height:36px;min-width:88px;font-size:13px}
+.song{position:relative;display:flex;align-items:center;gap:13px;padding:10px 14px 10px 10px;border-radius:46px;background:linear-gradient(100deg,rgba(44,26,92,.94),rgba(18,10,44,.82));border:1px solid rgba(196,165,255,.11);box-shadow:0 8px 20px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07);flex:none;transition:border-color .15s}
+.song:hover{border-color:rgba(196,165,255,.34)}
+.song.pvw{box-shadow:0 0 0 1.5px rgba(196,165,255,.6),0 8px 24px rgba(0,0,0,.3)}
+.cov{position:relative;width:86px;height:86px;flex:none;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.22);box-shadow:0 4px 14px rgba(0,0,0,.5);background:#140a30;padding:0}
+.cov img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;transition:transform .25s}
+.cov:hover img{transform:scale(1.07)}
+.tri{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(10,4,28,.46);border:1.5px solid rgba(255,255,255,.5);font-size:12px;color:#fff;padding-left:2px;line-height:1;backdrop-filter:blur(2px);transition:background .15s}
+.cov:hover .tri{background:rgba(10,4,28,.7)}
+.song.pvw .tri{font-size:0;padding-left:0;background:rgba(10,4,28,.72);border-color:#c4a5ff}
+.song.pvw .tri::after{content:"";width:11px;height:12px;border-left:3.5px solid #c4a5ff;border-right:3.5px solid #c4a5ff}
+.inf{flex:1;min-width:0}
+.inf h3{font-size:19px;font-weight:800;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.art{margin-top:2px;font-size:12.5px;font-weight:600;color:rgba(222,210,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:11.5px;font-weight:700;color:rgba(222,210,255,.62)}
+.meta .cr{font-size:10.5px;letter-spacing:-1px;opacity:.9}
+.meta .bpm{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.meta .bpm svg{fill:rgba(222,210,255,.6)}
+.fav{font-size:16px;line-height:1;color:rgba(255,255,255,.3);padding:2px 4px;transition:transform .15s,color .15s}
+.fav:hover{transform:scale(1.2);color:rgba(255,255,255,.65)}
+.fav.on{color:#ff5d7a;text-shadow:0 0 10px rgba(255,93,122,.6)}
+.act{display:flex;align-items:center;gap:8px;flex:none}
+.price{display:inline-flex;align-items:center;gap:4px;padding:7px 11px;border-radius:999px;background:#f4fbff;color:#1a0d3a;font-weight:900;font-size:12.5px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.price.own{background:rgba(255,255,255,.12);color:#dcc9ff;box-shadow:none}
+.go{display:grid;place-items:center;min-width:92px;height:42px;padding:0 20px;font-size:14.5px;font-weight:900;letter-spacing:.5px;color:#1a0d3a;background:linear-gradient(180deg,#ffffff,#e6d9ff);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);transition:filter .15s,transform .15s;white-space:nowrap}
+.go:hover{filter:brightness(1.06)}
+.go:active{transform:scale(.96)}
+.go.y{background:linear-gradient(180deg,#ffe866,#f6b900);color:#2b1c00;min-width:108px;font-size:13.5px}
+.go:disabled{opacity:.7}
+.del{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:rgba(255,255,255,.55);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.del:hover{background:rgba(255,93,122,.25);color:#fff}
+.badge{position:absolute;top:-7px;right:22px;padding:3px 11px 4px;font-size:10.5px;font-weight:900;font-style:italic;letter-spacing:.6px;color:#fff;border-radius:9px;background:linear-gradient(100deg,#ff4d4d,#ff9a3c);box-shadow:0 4px 12px rgba(255,80,60,.45);transform:rotate(-3deg);pointer-events:none;z-index:2;white-space:nowrap}
+.badge.fast{background:linear-gradient(100deg,#00b8d9,#3f7bff);box-shadow:0 4px 12px rgba(60,140,255,.45)}
+.badge.new{background:linear-gradient(100deg,#9b5cff,#ff5df0);box-shadow:0 4px 12px rgba(180,90,255,.45)}
+.promo{display:flex;align-items:center;gap:14px;padding:11px 16px 11px 18px;border-radius:40px;background:linear-gradient(100deg,rgba(52,30,110,.9),rgba(18,10,44,.72));border:1.5px dashed rgba(196,165,255,.24);flex:none;text-align:left;transition:border-color .15s}
+.promo:hover{border-color:rgba(196,165,255,.5)}
+.pgem{position:relative;width:56px;height:44px;flex:none;display:grid;place-items:center;font-size:34px;filter:drop-shadow(0 3px 8px rgba(120,60,255,.5))}
+.pgem i{position:absolute;right:-4px;top:-2px;font-style:normal;font-size:10px;font-weight:900;color:#fff;background:linear-gradient(180deg,#ff5a5a,#e0183a);padding:1px 5px;border-radius:7px;transform:rotate(8deg);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.ptxt{flex:1;font-size:16.5px;font-weight:800}
+.note{padding:10px 14px;border-radius:18px;background:rgba(22,12,52,.6);border:1px solid rgba(196,165,255,.16);font-size:11.5px;line-height:1.5;color:rgba(222,210,255,.72);font-weight:600;flex:none}
+.srch{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:24px;background:rgba(22,12,52,.62);border:1px solid rgba(196,165,255,.18);flex:none}
+.srchF{display:flex;gap:8px}
+.srchIn{flex:1;min-width:0;height:40px;border-radius:999px;border:1px solid rgba(196,165,255,.28);background:rgba(10,6,24,.7);color:#f2ecff;padding:0 16px;font:inherit;font-size:14px;outline:none}
+.srchIn:focus{border-color:#b388ff;box-shadow:0 0 0 3px rgba(160,100,255,.25)}
+.srchIn::placeholder{color:rgba(222,210,255,.5)}
+.srchB{height:40px;min-width:0}
+.srchN{margin:0;font-size:10.5px;line-height:1.45;color:rgba(222,210,255,.5);font-weight:600}
+.srchM{margin:0;padding:8px 4px;font-size:12.5px;color:rgba(222,210,255,.72);font-weight:700;text-align:center}
+.srchR{display:flex;flex-direction:column;gap:8px}
+.srchR:empty{display:none}
+.bact{display:flex;flex-direction:column;gap:6px;flex:none;position:relative;z-index:1}
+.bact .hx{width:100%;height:34px;min-width:104px;font-size:12.5px;padding:0 10px}
+.bact .hx.alt{background:linear-gradient(180deg,#fff,#d9ccff);color:#2a1758}
+.empty{padding:34px 22px;text-align:center;font-size:14px;line-height:1.5;color:rgba(222,210,255,.7);background:rgba(22,12,52,.5);border:1px dashed rgba(196,165,255,.18);border-radius:28px}
+.credit{font-size:10.5px;line-height:1.55;text-align:center;color:rgba(222,210,255,.42);padding:8px 10px 0;font-weight:600}
+#dock{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:14px;padding:34px 12px 12px;background:linear-gradient(180deg,rgba(10,6,24,0),rgba(10,6,24,.86) 42%,#0a0618 100%);pointer-events:none;z-index:3}
+.hex{pointer-events:auto;width:62px;height:68px;display:grid;place-items:center;color:#e8dcff;background:linear-gradient(180deg,#5b3fc4,#241458);clip-path:polygon(25% 2%,75% 2%,100% 50%,75% 98%,25% 98%,0 50%);filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));transition:transform .15s,filter .15s}
+.hex svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hex:hover{transform:translateY(-3px);color:#fff;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(196,165,255,.35))}
+.hex:active{transform:scale(.95)}
+.ov{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(6,3,18,.76);backdrop-filter:blur(6px)}
+.ov.on{display:flex}
+.card{position:relative;width:min(440px,100%);max-height:88dvh;overflow-y:auto;padding:24px 20px 20px;border-radius:28px;background:linear-gradient(165deg,#3b2a7a,#150c33 72%);border:1px solid rgba(196,165,255,.24);box-shadow:0 26px 70px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.14);animation:pop .28s cubic-bezier(.2,1.3,.4,1);scrollbar-width:thin}
+.card h2{font-size:22px;font-weight:900;text-align:center;letter-spacing:.4px}
+.card .sub{margin-top:8px;font-size:13px;line-height:1.5;text-align:center;color:rgba(222,210,255,.72)}
+.x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;background:rgba(255,255,255,.08);color:rgba(255,255,255,.7)}
+.x:hover{background:rgba(255,255,255,.18);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:900;letter-spacing:.3px;background:rgba(255,255,255,.1);border:1px solid rgba(196,165,255,.2);color:#f7f1ff;transition:filter .15s,transform .15s;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.97)}
+.btn.y{background:linear-gradient(180deg,#ffe866,#f6b900);border-color:#fff2a8;color:#2b1c00}
+.btn.ghost{background:rgba(255,255,255,.07)}
+.btn.pop{animation:pl .42s}
+.btnrow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.tabs3{display:flex;justify-content:center;gap:6px;margin:14px 0 6px}
+.tabs3 button{padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(196,165,255,.14);font-size:12.5px;font-weight:800;color:rgba(222,210,255,.75)}
+.tabs3 button.on{background:linear-gradient(90deg,#ffb3ec,#ffe066,#9bffca,#9bd8ff,#c4a5ff);color:#1a0736;border-color:#f3e8ff}
+#lbl{margin-top:8px}
+.lbr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.05);margin-top:7px;font-size:14px}
+.lbr.me{background:linear-gradient(90deg,rgba(168,85,247,.25),rgba(70,40,140,.2));border:1px solid rgba(196,165,255,.4)}
+.lrp{width:34px;font-weight:800;flex:none}
+.lrn{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrs{font-weight:900;color:#ffe066;font-variant-numeric:tabular-nums}
+.lbe{text-align:center;padding:22px 6px;font-size:13.5px;color:rgba(222,210,255,.7)}
+.lbl2{margin:16px 2px 7px;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:rgba(205,190,255,.55)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.thb{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;margin:0 7px 7px 0;border-radius:999px;background:rgba(255,255,255,.06);border:1.5px solid rgba(196,165,255,.14);font-size:12.5px;font-weight:800;color:rgba(240,232,255,.88)}
+.thb i{width:14px;height:14px;border-radius:50%;display:block}
+.thb.on{border-color:#9bffca;background:rgba(168,85,247,.2);color:#fff;box-shadow:0 0 12px rgba(168,85,247,.25)}
+#thList{display:flex;flex-wrap:wrap}
+.acc{display:flex;flex-direction:column;align-items:center;gap:9px}
+.acc form{margin:0}
+.big{font-size:56px;font-weight:900;text-align:center;line-height:1.05;margin:10px 0 2px;background:linear-gradient(180deg,#fff,#b9a4ff);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+#ovUnlock .card{text-align:center}
+#endS{font-size:66px;font-weight:900;text-align:center;line-height:1;margin:10px 0 2px;background:linear-gradient(180deg,#fff,#9bffca);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(196,165,255,.4));font-variant-numeric:tabular-nums}
+#endR{min-height:20px;margin-top:6px;font-weight:800;color:#ffe066}
+.card kbd{display:inline-block;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.12);font:inherit;font-size:10.5px;font-weight:800}
+#toast{position:fixed;left:50%;bottom:116px;z-index:70;transform:translate(-50%,14px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;padding:10px 18px;border-radius:999px;background:linear-gradient(180deg,#4c2a8f,#22124d);border:1px solid rgba(224,170,255,.5);box-shadow:0 10px 28px rgba(0,0,0,.55);font-weight:800;font-size:13.5px;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.spin{width:36px;height:36px;margin:4px auto 0;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:#c4a5ff;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes pop{from{transform:scale(.9) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pl{35%{transform:scale(1.12)}}
+.card.about{padding-top:50px}
+.about img.ban{display:block;width:100%;border-radius:18px;border:1px solid rgba(196,165,255,.25);margin-bottom:12px;background:#0e0626}
+.logoBig{height:52px;width:auto;display:block;margin:0 auto 6px}
+.about .tag{margin-top:2px;font-size:10.5px;font-weight:800;letter-spacing:2.4px;text-align:center;color:#ffb3ec}
+.aboutTxt{margin-top:10px;font-size:13px;line-height:1.55;text-align:center;color:rgba(222,210,255,.85)}
+.feat{list-style:none;margin:12px 0 0;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45;text-align:left;color:rgba(236,228,255,.9)}
+.feat b{color:#fff}
+.kbdrow{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:14px;font-size:11.5px;color:rgba(222,210,255,.78)}
+.kbdrow span{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(196,165,255,.14)}
+@media(max-width:1100px){#brand{display:none}}
+@media(max-width:880px){body:not(.playing) #fps{display:none}}
+@media(max-width:540px){.song{gap:9px;padding:8px 10px 8px 8px}.cov{width:66px;height:66px}.inf h3{font-size:16px}.art{font-size:11px}.meta{gap:7px;margin-top:4px;font-size:10.5px}.act{flex-direction:column;gap:4px;align-items:flex-end}.go{min-width:74px;height:34px;padding:0 12px;font-size:12.5px}.go.y{min-width:86px;font-size:11.5px}.price{padding:3px 9px;font-size:11px}.del{width:22px;height:22px;font-size:10px}.badge{right:10px;font-size:9.5px;padding:2px 8px 3px}.bic{width:52px;height:52px;font-size:26px}.btx b{font-size:19px}.hx{min-width:82px;height:38px;padding:0 12px;font-size:13px}}
+@media(max-width:500px){.lbl{display:none}#thCyc span{display:none}#dbar{gap:5px;padding-left:10px;padding-right:10px}#dbar .dchip i{display:none}#dock{gap:12px}.hex{width:56px;height:62px}}
+
+#brand{animation:btGlow 4.5s ease-in-out infinite}
+@keyframes btGlow{0%,100%{filter:drop-shadow(0 4px 10px rgba(0,0,0,.55)) drop-shadow(0 0 6px rgba(255,110,199,.4))}33%{filter:drop-shadow(0 4px 10px rgba(0,0,0,.55)) drop-shadow(0 0 13px rgba(107,213,255,.6))}66%{filter:drop-shadow(0 4px 10px rgba(0,0,0,.55)) drop-shadow(0 0 13px rgba(255,184,107,.6))}}
+@keyframes btRb{to{background-position:150% 0}}
+.card h2:not(#endT){background:linear-gradient(90deg,#ff6ec7,#ffb86b,#fff27a,#6bffb0,#6bd5ff,#b07cff,#ff6ec7);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:btRb 6s linear infinite}
+.dchip.on{background:linear-gradient(90deg,#ffb3ec,#ffe066,#9bffca,#9bd8ff,#c4a5ff)!important;color:#1a0736!important}
+#cmb{position:absolute;top:104px;left:50%;transform:translateX(-50%);font-size:30px;font-weight:900;letter-spacing:1px;line-height:1;color:#fff;text-shadow:0 0 18px rgba(255,110,199,.95),0 2px 0 #000;opacity:0;transition:opacity .18s;font-variant-numeric:tabular-nums;white-space:nowrap}
+#cmb.on{opacity:1}
+#cmb.pop{animation:cmbp .3s}
+#cmb small{display:block;text-align:center;font-size:10.5px;letter-spacing:3px;font-weight:800;opacity:.85;margin-top:2px}
+@keyframes cmbp{40%{transform:translateX(-50%) scale(1.28)}}
+#tutTip{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);max-width:90vw;padding:10px 18px;border-radius:999px;background:linear-gradient(90deg,rgba(255,110,199,.94),rgba(168,85,247,.94),rgba(107,213,255,.94));color:#fff;font-weight:800;font-size:14px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+#tutTip.on{display:block}
+.missflash{position:fixed;inset:0;z-index:20;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,40,60,.10) 0%,rgba(255,20,50,.58) 100%);opacity:0;transition:opacity .12s}
+.missflash.on{opacity:1}
+#endJ{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.jc{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:900;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.jc b{font-variant-numeric:tabular-nums}
+.jc.p{color:#fff;border-color:rgba(255,150,230,.7);background:linear-gradient(90deg,rgba(255,110,199,.38),rgba(255,210,102,.32),rgba(107,255,176,.3),rgba(107,213,255,.34),rgba(176,124,255,.38));background-size:220% 100%;animation:btRb 5s linear infinite}
+.jc.gr{color:#6bffb0;border-color:rgba(107,255,176,.5);background:rgba(107,255,176,.12)}
+.jc.gd{color:#4ade80;border-color:rgba(74,222,128,.42)}
+.jc.b{color:#ffe066;border-color:rgba(255,224,102,.5);background:rgba(255,224,102,.1)}
+.jc.m{color:#ff6472;border-color:rgba(255,100,114,.55);background:rgba(255,80,100,.12)}
+.jstat{width:100%;text-align:center;font-size:12.5px;font-weight:800;color:rgba(232,222,255,.86);margin-top:2px}
+.tutDemo{position:relative;height:128px;margin:12px auto 4px;max-width:360px;border-radius:18px;overflow:hidden;background:radial-gradient(120% 120% at 50% 0%,#5b2bc9,#1b0d45 72%);border:1px solid rgba(196,165,255,.3)}
+.tutDemo i{position:absolute;bottom:16px;width:56px;height:20px;border-radius:6px;background:linear-gradient(180deg,#ffd1f5,#a855f7);box-shadow:0 0 14px rgba(255,110,199,.65);animation:tutT 1.5s ease-in-out infinite}
+.tutDemo i:nth-child(1){left:14%;animation-delay:0s}
+.tutDemo i:nth-child(2){left:calc(50% - 28px);animation-delay:.5s}
+.tutDemo i:nth-child(3){left:calc(86% - 56px);animation-delay:1s}
+.tutBall{position:absolute;left:calc(50% - 13px);bottom:40px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd1f5 45%,#a855f7);box-shadow:0 0 18px rgba(255,255,255,.85);animation:tutB 1.5s ease-in-out infinite}
+.tutPerf{position:absolute;left:50%;top:16px;font-style:italic;font-weight:900;font-size:22px;letter-spacing:1px;background:linear-gradient(90deg,#ff6ec7,#ffe066,#6bffb0,#6bd5ff,#b07cff,#ff6ec7);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tutP 1.5s ease-in-out infinite;white-space:nowrap}
+.tutKey{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:10.5px;font-weight:800;color:rgba(240,232,255,.8)}
+.tutKey kbd{display:inline-block;padding:0 4px;border-radius:4px;background:rgba(255,255,255,.14);font:inherit;font-size:10px;font-weight:800}
+@keyframes tutB{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-42px) scale(1.06,.94)}}
+@keyframes tutT{0%,100%{box-shadow:0 0 10px rgba(255,110,199,.45);filter:brightness(1)}50%{box-shadow:0 0 26px rgba(255,214,102,.95);filter:brightness(1.35)}}
+@keyframes tutP{0%,100%{transform:translateX(-50%) scale(.85);opacity:.55;background-position:0 0}50%{transform:translateX(-50%) scale(1.12);opacity:1;background-position:200% 0}}
+.tutSteps{list-style:none;margin:10px 0 0;display:flex;flex-direction:column;gap:7px;font-size:12.5px;line-height:1.45;color:rgba(236,228,255,.9);text-align:left}
+.tutSteps li{padding:7px 11px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(196,165,255,.16)}
+.tutSteps b{color:#fff}
+.tutSteps kbd{display:inline-block;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.14);font:inherit;font-size:10.5px;font-weight:800}
+@media(prefers-reduced-motion:reduce){#brand,.card h2:not(#endT),.jc.p,.tutDemo i,.tutBall,.tutPerf{animation:none}}
+@media(max-width:500px){#dock{gap:9px}.hex{width:52px;height:60px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<img id="brand" src="/logo.svg" alt="BuffTiles" draggable="false"><div id="fps">60 FPS</div>
+<div id="hud"><div id="h">0<small id="dl">NORMAL</small></div><div id="cmb">x0<small id="cmbL" data-i="comboL">COMBO</small></div><div id="tutTip"></div><div id="now"></div><div id="hint" data-ih="hint"><kbd>Mouse</kbd> or <kbd>←</kbd><kbd>→</kbd> to steer · <kbd>Esc</kbd> to pause</div></div>
+<div id="menu"><div id="app">
+<header id="top">
+<div class="pill" id="plv" title="Level (earned with your records)" data-it="lvTip"><span>👑</span><b id="lvN">1</b></div>
+<button class="pill" id="pfav" type="button" title="My favorites" data-it="favTip"><span>❤️</span><b id="favN">0</b></button>
+<button class="pill" id="pgem" type="button" title="Gems" data-it="gemTip"><span>💎</span><b id="gemN">20</b><i>+</i></button>
+<button class="pill" id="bLang" type="button" title="Language" data-it="langLbl" data-ia="langLbl" aria-label="Language"><span>🌐</span><b id="langN">EN</b></button>
+</header>
+<nav id="tabs">
+<button data-tab="all" type="button" class="on" data-i="tabAll">All</button>
+<button data-tab="classics" type="button" data-i="tabClassics">Classics</button>
+<button data-tab="edm" type="button" data-i="tabEdm">EDM</button>
+<button data-tab="world" type="button" data-i="tabWorld">World</button>
+<button data-tab="bpm" type="button" data-i="tabBpm">BPM</button>
+<button data-tab="vip" type="button">VIP</button>
+<button data-tab="favs" type="button" data-i="tabFavs">Favorites</button>
+<button data-tab="mine" type="button" data-i="tabMine">My Music</button>
+</nav>
+<div id="dbar">
+<span class="lbl" data-i="lblDiff">Difficulty</span>
+<div><button class="dchip" data-d="0" type="button">😌 <span data-i="d0">Easy</span> <i>★ —</i></button><button class="dchip" data-d="1" type="button">🔥 <span data-i="d1">Normal</span> <i>★ —</i></button><button class="dchip" data-d="2" type="button">💀 <span data-i="d2">Hard</span> <i>★ —</i></button></div>
+<button id="thCyc" type="button" title="Change game theme" data-it="thTip"><i></i><span>Neon</span></button>
+</div>
+<main id="list"></main>
+<nav id="dock">
+<button class="hex" id="bPre" type="button" title="Play a preview" aria-label="Play a preview" data-it="prevTip" data-ia="prevTip"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4.5" height="7" rx="2"/><rect x="16.5" y="13" width="4.5" height="7" rx="2"/></svg></button>
+<button class="hex" id="bLb" type="button" title="Leaderboard" aria-label="Leaderboard" data-it="dockLb" data-ia="dockLb"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4"/><path d="M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4"/><path d="M8 20h8"/><path d="M9 17h6v3H9z"/></svg></button>
+<button class="hex" id="bShop" type="button" title="Gem shop" aria-label="Gem shop" data-it="dockShop" data-ia="dockShop"><svg viewBox="0 0 24 24"><path d="M3 5h2l2.2 10h9.8l2-7H6.5"/><circle cx="10" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg></button>
+<button class="hex" id="bSet" type="button" title="Settings" aria-label="Settings" data-it="dockSet" data-ia="dockSet"><svg viewBox="0 0 24 24"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<button class="hex" id="bTut" type="button" title="How to play" aria-label="How to play" data-it="dockTut" data-ia="dockTut"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.1 9.1a2.95 2.95 0 1 1 4.4 2.6c-.9.5-1.5 1-1.5 2"/><circle cx="12" cy="17.3" r=".7" fill="currentColor" stroke="none"/></svg></button>
+</nav>
+</div></div>
+<input type="file" id="fileIn" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.flac" style="display:none">
+<div class="ov" id="ovTut"><div class="card tut">
+<button class="x jclose" type="button" aria-label="Close" data-ia="close">✕</button>
+<h2 data-i="tutTitle">🎓 HOW TO PLAY</h2>
+<div class="tutDemo" aria-hidden="true"><i></i><i></i><i></i><b class="tutBall"></b><em class="tutPerf">PERFECT!</em><span class="tutKey"><kbd>←</kbd> <kbd>→</kbd> <kbd>A</kbd> <kbd>D</kbd> · 🖱</span></div>
+<ul class="tutSteps">
+<li data-ih="tutS1"></li><li data-ih="tutS2"></li><li data-ih="tutS3"></li><li data-ih="tutS4"></li><li data-ih="tutS5"></li>
+</ul>
+<p class="sub" style="margin-top:10px" data-i="tutMine"></p>
+<div class="btnrow"><button class="btn y" id="tutStart" type="button" data-i="tutStart">▶ Start tutorial</button><button class="btn" id="tutOwn" type="button" data-i="tutOwn">🎵 Play My Song</button><button class="btn ghost jclose" id="tutOk" type="button" data-i="tutOk">Got it</button></div>
+</div></div>
+<div class="ov" id="ovLb"><div class="card">
+<button class="x jclose" type="button" aria-label="Close" data-ia="close">✕</button>
+<h2 data-i="lbTitle">🏆 LEADERBOARD</h2>
+<p class="sub" data-i="lbSub">Best online scores, synced with your Freebuff account.</p>
+<div class="tabs3" id="lbt"><button data-d="0" type="button" data-i="d0">Easy</button><button data-d="1" type="button" data-i="d1">Normal</button><button data-d="2" type="button" data-i="d2">Hard</button></div>
+<div id="lbl"></div>
+<button class="btn ghost jclose" type="button" style="display:flex;margin:16px auto 0" data-i="closeBtn">Close</button>
+</div></div>
+<div class="ov" id="ovSet"><div class="card">
+<button class="x jclose" type="button" aria-label="Close" data-ia="close">✕</button>
+<h2 data-i="setTitle">⚙️ SETTINGS</h2>
+<p class="lbl2" data-i="langLbl">Language</p>
+<div class="chips" id="langBox"><button class="thb" data-lang="en" type="button" aria-pressed="true">English</button><button class="thb" data-lang="fr" type="button" aria-pressed="false">Français</button></div>
+<p class="lbl2" data-i="lblDiff">Difficulty</p>
+<div class="chips"><button class="dchip" data-d="0" type="button">😌 <span data-i="d0">Easy</span> <i>★ —</i></button><button class="dchip" data-d="1" type="button">🔥 <span data-i="d1">Normal</span> <i>★ —</i></button><button class="dchip" data-d="2" type="button">💀 <span data-i="d2">Hard</span> <i>★ —</i></button></div>
+<p class="lbl2" data-i="setTheme">Game theme</p>
+<div id="thList"></div>
+<p class="lbl2" data-i="setAcc">Freebuff account</p>
+<div id="accBox" class="acc"></div>
+<p class="lbl2" data-i="saveLbl">💾 Saves &amp; backups</p>
+<div id="saveBox" style="display:grid;gap:8px">
+<button class="btn y" id="svSave" type="button" data-i="saveCloud">☁️ Save to my account</button>
+<button class="btn ghost" id="svLoad" type="button" data-i="loadCloud">⬇️ Load from my account</button>
+<button class="btn ghost" id="svExp" type="button" data-i="expBtn">📤 Export backup file</button>
+<button class="btn ghost" id="svImp" type="button" data-i="impBtn">📥 Import backup file</button>
+<input id="svFile" type="file" accept="application/json,.json" hidden>
+</div>
+<p class="sub" id="svMsg" role="status" aria-live="polite" style="margin-top:8px"></p>
+<p class="credit" data-i="saveNote">Saves include best scores, gems, favorites, unlocked songs and settings. Custom MP3 files stay on this device.</p>
+<p class="sub" style="margin-top:14px;font-size:11px;opacity:.75" data-ih="setKeys">Keyboard: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> difficulty · <kbd>←</kbd> <kbd>→</kbd> steer · <kbd>Space</kbd> play · <kbd>Esc</kbd> pause</p>
+<p class="credit" style="margin-top:10px" data-ih="setCredit">Music: CC0 arrangements of public-domain classics and EDM / pop / trance tracks by WSOS Live Studio (wsos.app), free to use. Official NCS tracks are not included (a game licence is required). Add your own tracks with “Play My Song”.</p>
+<button class="btn ghost" id="howBtn" type="button" style="display:flex;margin:14px auto 0;width:100%" data-i="howBtn">🎓 How to play</button>
+<button class="btn ghost" id="aboutBtn" type="button" style="display:flex;margin:8px auto 0;width:100%" data-i="aboutBtn">🎮 About BuffTiles</button>
+<button class="btn ghost jclose" type="button" style="display:flex;margin:8px auto 0" data-i="closeBtn">Close</button>
+</div></div>
+<div class="ov" id="ovShop"><div class="card">
+<button class="x jclose" type="button" aria-label="Close" data-ia="close">✕</button>
+<h2 data-i="shopTitle">💎 GEMS</h2>
+<div class="big" id="shN">20</div>
+<p class="sub" data-i="shopSub">Gems unlock VIP tracks. No real purchases: grab the free pack whenever you want.</p>
+<div class="btnrow"><button class="btn y" id="shClaim" type="button" data-i="shopClaim">🎁 +20 free gems</button></div>
+<p class="sub" style="margin-top:12px" data-ih="shopSub2">You also earn 1 💎 every 10 points in game.</p>
+<button class="btn ghost jclose" type="button" style="display:flex;margin:16px auto 0" data-i="closeBtn">Close</button>
+</div></div>
+<div class="ov" id="ovUnlock"><div class="card">
+<h2 data-i="unTitle">Unlock this track?</h2>
+<p class="sub" id="unT"></p>
+<p class="sub" id="unB" style="margin-top:6px;font-weight:800;color:#ffe066"></p>
+<div class="btnrow"><button class="btn y" id="unY" type="button" data-i="unY">Unlock</button><button class="btn ghost" id="unN" type="button" data-i="unN">Cancel</button></div>
+<p class="sub" style="margin-top:10px;font-size:11.5px;opacity:.65" data-ih="unTip">Free gems are in the Shop 💎.</p>
+</div></div>
+<div class="ov" id="ovLoad"><div class="card" style="text-align:center"><div class="spin"></div><h2 style="margin-top:12px;font-size:18px" data-i="loadTitle">Analyzing song…</h2><p class="sub" id="loadT" data-i="loadWait">Loading…</p></div></div>
+<div class="ov" id="ovPause"><div class="card"><h2 data-i="pauseTitle">PAUSED</h2><p class="sub" id="pzT" data-i="pauseSub">The music is waiting for you.</p><div class="btnrow"><button class="btn y" id="pzR" type="button" data-i="resume">▶ Resume</button><button class="btn ghost" id="pzQ" type="button" data-i="quit">Quit</button></div></div></div>
+<div class="ov" id="ovEnd"><div class="card">
+<h2 id="endT" data-i="endLose">MISSED!</h2>
+<div id="endS">0</div>
+<div id="endJ"></div>
+<p class="sub" id="endM"></p>
+<p class="sub" id="endR"></p>
+<div class="btnrow"><button class="btn y" id="endReplay" type="button" data-i="replay">↻ Play again</button><button class="btn" id="endMenu" type="button" data-i="endMenu">🎵 Change song</button></div>
+<div id="endInW" style="text-align:center;margin-top:12px"><a class="btn y" id="endIn" href="/auth/freebuff/signin?returnTo=/" data-i="endIn">👤 Sign in</a></div>
+<p class="sub" style="margin-top:10px;font-size:11.5px;opacity:.7" data-ih="endTip">Tip: <kbd>Enter</kbd> to play again · <kbd>Esc</kbd> to change song</p>
+</div></div>
+<div class="ov" id="ovAbout"><div class="card about">
+<button class="x jclose" type="button" aria-label="Close" data-ia="close">✕</button>
+<img class="ban" id="aboutBan" src="/banner.png?v=4" alt="BuffTiles game banner" loading="lazy">
+<img class="logoBig" src="/logo.svg" alt="BuffTiles" draggable="false">
+<p class="tag" data-i="aboutTag">ARCADE RHYTHM GAME · PC</p>
+<p class="aboutTxt" data-i="aboutTxt">A ball bounces from tile to tile to the beat of the music. Guide it with the mouse or the arrow keys and stay on the track as long as you can.</p>
+<ul class="feat" data-ih="aboutFeat">
+<li>🎵 <b>38 songs</b>: remixed classics, EDM, country, rap, reggae, funk, afrobeats, disco, hardstyle and a <b>200–900 BPM</b> series.</li>
+<li>🎯 <b>Judgment system</b>: Perfect!, Great!, Good, Bad and Miss, with combo and accuracy.</li>
+<li>🎓 <b>Interactive tutorial</b> and 3 human-friendly difficulties (Easy, Normal, Hard).</li>
+<li>🏆 <b>Online leaderboard</b> synced with your Freebuff account · 💎 gems unlock VIP tracks.</li>
+<li>📂 <b>Play My Song</b>: import your own MP3s, the tempo is detected automatically.</li>
+<li>✨ Particles, trails, shockwaves, varied tiles and an FPS counter.</li>
+</ul>
+<div class="kbdrow" data-ih="aboutKeys"><span><kbd>Mouse</kbd> or <kbd>←</kbd> <kbd>→</kbd> steer</span><span><kbd>Space</kbd> to play</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> difficulty</span><span><kbd>Esc</kbd> pause</span></div>
+<p class="sub" style="margin-top:12px;font-size:11px;opacity:.65" data-ih="aboutVer">Version 1.0 · Free, no install, playable in your browser.</p>
+<button class="btn ghost jclose" type="button" style="display:flex;margin:14px auto 0" data-i="closeBtn">Close</button>
+</div></div>
+<div class="missflash" id="missFlash"></div>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d'),HS=$('h'),DL=$('dl'),FS=$('fps'),NOW=$('now'),HINT=$('hint'),LIST=$('list'),TOAST=$('toast'),FI=$('fileIn');
+const OVS=[...document.querySelectorAll('.ov')],OVLB=$('ovLb'),OVSET=$('ovSet'),OVSHOP=$('ovShop'),OVUNLOCK=$('ovUnlock'),OVEND=$('ovEnd'),OVPAUSE=$('ovPause'),OVLOAD=$('ovLoad'),OVABOUT=$('ovAbout'),OVTUT=$('ovTut'),CMBEL=$('cmb'),TUTTIP=$('tutTip'),MISSFL=$('missFlash');
+const TABS=[...document.querySelectorAll('#tabs button')],DCHIPS=[...document.querySelectorAll('.dchip')],LBT=[...document.querySelectorAll('#lbt button')];
+function mk(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function lsGet(k,d=''){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}}
+function lsNum(k,d=0){const v=+lsGet(k,d);return Number.isFinite(v)?v:d}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function parseList(t){try{const a=JSON.parse(t);return Array.isArray(a)?a.filter(x=>typeof x==='string'):[]}catch(e){return[]}}
+const I18N={"en":{"docTitle":"BuffTiles — Rhythm Game on PC","metaDesc":"BuffTiles: free arcade rhythm game on PC. Hop from tile to tile to the beat of 38 songs (hardstyle, rap, country, 200-900 BPM), with 3 difficulties, an interactive tutorial, a judgment system and the online leaderboard.","langLbl":"Language","tabAll":"All","tabClassics":"Classics","tabEdm":"EDM","tabFavs":"Favorites","tabMine":"My Music","lblDiff":"Difficulty","d0":"Easy","d1":"Normal","d2":"Hard","d0u":"EASY","d1u":"NORMAL","d2u":"HARD","lvTip":"Level (earned with your records)","favTip":"My favorites","gemTip":"Gems","thTip":"Change game theme","prevTip":"Play a preview","dockLb":"Leaderboard","dockShop":"Gem shop","dockSet":"Settings","close":"Close","fps":"FPS","hint":"<kbd>Mouse</kbd> or <kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> to steer · <kbd>Esc</kbd> to pause","th_neon":"Neon","th_sunset":"Sunset","th_ocean":"Ocean","th_rainbow":"Rainbow","lbTitle":"🏆 LEADERBOARD","lbSub":"Best online scores, synced with your Freebuff account.","lbLoading":"Loading…","lbUnavail":"Leaderboard unavailable right now.","lbEmpty":"No scores yet. Be the first!","player":"Player","you":"You","setTitle":"⚙️ SETTINGS","setTheme":"Game theme","setAcc":"Freebuff account","setKeys":"Keyboard: <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> (or mouse) steer · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> difficulty · <kbd>Space</kbd> play · <kbd>Esc</kbd> pause","setCredit":"Music: CC0 tracks and public-domain arrangements by WSOS Live Studio (wsos.app), free to use, and original hardstyle / BPM Rush tracks made for BuffTiles. Official NCS tracks are not included (a game licence is required). Add your own tracks with “Play My Song”. Search plays 30-second previews via Deezer.","aboutBtn":"🎮 About BuffTiles","shopTitle":"💎 GEMS","shopSub":"Gems unlock VIP tracks. No real purchases: grab the free pack whenever you want.","shopClaim":"🎁 +20 free gems","shopSub2":"You also earn 1 💎 every 10 points in game (up to 30 per run).","unTitle":"Unlock this track?","unY":"Unlock","unN":"Cancel","unTip":"Free gems are in the Shop 💎.","loadTitle":"Analyzing song…","loadWait":"Loading…","pauseTitle":"PAUSED","pauseSub":"The music is waiting for you.","resume":"▶ Resume","quit":"Quit","endWin":"NEW RECORD!","endLose":"MISSED!","replay":"↻ Play again","endMenu":"🎵 Change song","endIn":"👤 Sign in","endTip":"Tip: <kbd>Enter</kbd> to play again · <kbd>Esc</kbd> to change song","aboutBanAlt":"BuffTiles game banner","aboutTag":"ARCADE RHYTHM GAME · PC","aboutTxt":"A ball bounces from tile to tile to the beat of the music. Guide it with the mouse, the arrow keys or A / D, aim for the center of each tile and stay on the track as long as you can.","aboutFeat":"<li>🎵 <b>38 songs</b>: remixed classics, EDM, country, rap, reggae, funk, afrobeats, disco, hardstyle and a <b>200–900 BPM</b> series.</li><li>🎯 <b>Judgment system</b>: Perfect!, Great!, Good, Bad and Miss, with combo and accuracy.</li><li>🎓 <b>Interactive tutorial</b> and 3 human-friendly difficulties (Easy, Normal, Hard).</li><li>🏆 <b>Online leaderboard</b> synced with your Freebuff account · 💎 gems unlock VIP tracks.</li><li>📂 <b>Play My Song</b>: import your own MP3s, the tempo is detected automatically.</li><li>✨ Particles, trails, shockwaves, varied tiles and an FPS counter.</li>","aboutKeys":"<span><kbd>Mouse</kbd>, <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> steer</span><span><kbd>Space</kbd> to play</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> difficulty</span><span><kbd>Esc</kbd> pause</span>","aboutVer":"Version 2.0 · Free, no install, playable in your browser.","closeBtn":"Close","prevErr":"Preview unavailable right now.","playErr":"Could not load this track.","prevAria":"Play a preview of {a}","favAdd":"Add to favorites","favDel":"Remove from favorites","unlock":"Unlock","play":"PLAY","delTip":"Remove this track","tagHot":"🎵 HOT","tagFast":"⚡ FAST","tagNew":"✨ NEW","bSub":"Play any MP3 from your PC","bChoose":"📂 Choose","bTip":"Import an audio file","promo":"Free gems!","promoFree":"Free","emptyMine":"No imported tracks yet. Use “Play My Song” to add an MP3 or another audio file from your PC.","noteEdm":"🎧 EDM & NCS style: official NCS tracks require a licence for games, so they are not included. Here are free (CC0) EDM, pop and trance tracks in the same style. Add your own music with “Play My Song”.","emptyFavs":"No favorites yet. Tap ♥ on a track to find it here.","emptyList":"No tracks in this list.","credit":"Royalty-free music (CC0): remixed classics, EDM, pop and trance by WSOS Live Studio (wsos.app), plus country, rap, reggae, funk, afrobeats, disco, hardstyle and the 200–900 BPM series. Add your own tracks with Play My Song. Search plays 30-second previews via Deezer.","delConfirm":"Remove “{a}” from My Music?","deleted":"Track removed.","myMusic":"My Music","limit12":"Limit of 12 imported tracks. Remove one to continue.","myTrack":"My track","added":"“{a}” added · {b} BPM","tooShort":"Track too short (4 seconds minimum).","badFormat":"Audio format not recognized.","gems20":"+20 gems!","unT":"“{a}” — {b}","unPrice":"Price: {a} 💎 · You have {b} 💎.","unGo":"Unlock for {a} 💎","unGet":"Get gems","unNope":"Not enough gems: grab the free pack.","unDone":"“{a}” unlocked!","loadName":"Analyzing “{a}”…","pauseNow":"♪ {a} · Score {b}","bestOf":"Best {a}: {b}","sending":"Sending score…","sent":"Score saved ✓","sentRank":"Score saved ✓ Online rank: #{a}","expired":"Session expired: sign in again to send your score.","refused":"Score rejected (limit: 5000 points).","notSent":"Score not sent ({a}).","offline":"Score not sent (offline).","accIn":"👤 Signed in: {a}","accOut":"Sign out","accPrompt":"Sign in with Freebuff to send your scores to the online leaderboard.","accBtn":"👤 Sign in with Freebuff","accGuest":"Player","tabWorld":"World","tabBpm":"BPM","comboL":"COMBO","jPerfect":"PERFECT!","jGreat":"GREAT!","jGood":"GOOD","jBad":"BAD","jMiss":"MISS","maxCombo":"Max combo: {a}","accLbl":"Accuracy: {a}%","gemsGot":"Gems +{a}","tutTitle":"🎓 HOW TO PLAY","tutStart":"▶ Start tutorial","tutOwn":"🎵 Play My Song","tutOk":"Got it","dockTut":"How to play","howBtn":"🎓 How to play","bTitle":"Play My Song","th_twilight":"Twilight","tutS1":"<b>Move:</b> <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd>, or steer with the mouse.","tutS2":"<b>Jumping is automatic:</b> the ball hops on every beat. Your job is to line up with the next tile.","tutS3":"<b>Aim for the center:</b> ✨ Perfect (+3), Great (+2), Good (+1), Bad (0, combo lost), Miss (run over).","tutS4":"<b>Switch difficulty:</b> <kbd>1</kbd> Easy · <kbd>2</kbd> Normal · <kbd>3</kbd> Hard. <kbd>Esc</kbd> pauses.","tutS5":"💎 Earn gems with your score and unlock VIP tracks. Choose your own music with <b>Play My Song</b>.","tutMine":"Prefer your own tracks? Import an MP3: the tempo is detected for you.","tutTip1":"Move with ← → or A D — or steer with the mouse","tutTip2":"Jumping is automatic: land on the tile!","tutTip3":"Hit the center for PERFECT!","tutTip4":"Bad = 0 pts, Miss ends the run. Ready!","tutDone":"TUTORIAL COMPLETE!","tutEndMsg":"Nice! You are ready to play.","tutSub":"You know the basics: pick a song and go!","noteBpm":"⚡ Hardstyle and the 200–900 BPM Rush series. The BPM is shown as is; the hop rate is adapted so it stays humanly playable.","noteWorld":"🌍 Country, rap, reggae, reggaeton, funk, afrobeats, disco and more — all CC0 tracks."},"fr":{"docTitle":"BuffTiles — Jeu de rythme et de sauts sur PC","metaDesc":"BuffTiles : jeu de rythme arcade gratuit sur PC. Saute de tuile en tuile au rythme de 38 morceaux (hardstyle, rap, country, 200-900 BPM), avec 3 difficultés, un tutoriel interactif, un système de jugement et le classement en ligne.","langLbl":"Langue","tabAll":"Toutes","tabClassics":"Classiques","tabEdm":"Électro","tabFavs":"Favoris","tabMine":"Ma musique","lblDiff":"Difficulté","d0":"Facile","d1":"Normal","d2":"Difficile","d0u":"FACILE","d1u":"NORMAL","d2u":"DIFFICILE","lvTip":"Niveau (gagné avec tes records)","favTip":"Mes favoris","gemTip":"Diamants","thTip":"Changer de thème de jeu","prevTip":"Écouter un extrait","dockLb":"Classement","dockShop":"Boutique de diamants","dockSet":"Réglages","close":"Fermer","fps":"IPS","hint":"<kbd>Souris</kbd> ou <kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> pour viser · <kbd>Échap</kbd> pour mettre en pause","th_neon":"Néon","th_sunset":"Coucher de soleil","th_ocean":"Océan","th_rainbow":"Arc-en-ciel","lbTitle":"🏆 CLASSEMENT","lbSub":"Meilleurs scores en ligne, synchronisés avec ton compte Freebuff.","lbLoading":"Chargement…","lbUnavail":"Classement indisponible pour le moment.","lbEmpty":"Aucun score. Sois le premier !","player":"Joueur","you":"Toi","setTitle":"⚙️ RÉGLAGES","setTheme":"Thème de jeu","setAcc":"Compte Freebuff","setKeys":"Clavier : <kbd>←</kbd> <kbd>→</kbd> ou <kbd>A</kbd> <kbd>D</kbd> (ou souris) viser · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> difficulté · <kbd>Espace</kbd> jouer · <kbd>Échap</kbd> pause","setCredit":"Musique : morceaux CC0 et arrangements du domaine public de WSOS Live Studio (wsos.app), libres de droits, et pistes originales hardstyle / BPM Rush créées pour BuffTiles. Les titres NCS officiels ne sont pas inclus (licence jeux requise). Ajoute tes propres morceaux avec « Ma propre musique ». La recherche joue des extraits de 30 secondes via Deezer.","aboutBtn":"🎮 À propos de BuffTiles","shopTitle":"💎 DIAMANTS","shopSub":"Les diamants débloquent les morceaux VIP. Aucun achat réel : prends le paquet gratuit quand tu veux.","shopClaim":"🎁 +20 diamants gratuits","shopSub2":"Tu gagnes aussi 1 💎 tous les 10 points en jeu (jusqu’à 30 par partie).","unTitle":"Débloquer ce morceau ?","unY":"Débloquer","unN":"Annuler","unTip":"Les diamants gratuits sont dans la Boutique 💎.","loadTitle":"Analyse du morceau…","loadWait":"Chargement…","pauseTitle":"PAUSE","pauseSub":"La musique t’attend.","resume":"▶ Reprendre","quit":"Quitter","endWin":"NOUVEAU RECORD !","endLose":"RATÉ !","replay":"↻ Rejouer","endMenu":"🎵 Changer de chanson","endIn":"👤 Se connecter","endTip":"Astuce : <kbd>Entrée</kbd> pour rejouer · <kbd>Échap</kbd> pour changer de chanson","aboutBanAlt":"Bannière du jeu BuffTiles","aboutTag":"JEU DE RYTHME ARCADE · PC","aboutTxt":"Un ballon rebondit de tuile en tuile au rythme de la musique. Guide-le avec la souris, les flèches ou A / D, vise le centre de chaque tuile et reste sur la piste le plus longtemps possible.","aboutFeat":"<li>🎵 <b>38 morceaux</b> : classiques remixés, EDM, country, rap, reggae, funk, afrobeats, disco, hardstyle et une série <b>200–900 BPM</b>.</li><li>🎯 <b>Système de jugement</b> : Parfait !, Super !, Bien, Mauvais et Raté, avec combo et précision.</li><li>🎓 <b>Tutoriel interactif</b> et 3 difficultés jouables (Facile, Normal, Difficile).</li><li>🏆 <b>Classement en ligne</b> synchronisé avec ton compte Freebuff · 💎 les gemmes débloquent les titres VIP.</li><li>📂 <b>Ma propre musique</b> : importe tes MP3, le tempo est détecté automatiquement.</li><li>✨ Particules, traînées, ondes de choc, tuiles variées et compteur FPS.</li>","aboutKeys":"<span><kbd>Souris</kbd>, <kbd>←</kbd> <kbd>→</kbd> ou <kbd>A</kbd> <kbd>D</kbd> viser</span><span><kbd>Espace</kbd> pour jouer</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> difficulté</span><span><kbd>Échap</kbd> pause</span>","aboutVer":"Version 2.0 · Gratuit, sans installation, jouable dans le navigateur.","closeBtn":"Fermer","prevErr":"Lecture impossible pour le moment.","playErr":"Impossible de charger ce morceau.","prevAria":"Écouter un extrait de {a}","favAdd":"Ajouter aux favoris","favDel":"Retirer des favoris","unlock":"Débloquer","play":"JOUER","delTip":"Supprimer ce morceau","tagHot":"🎵 HOT","tagFast":"⚡ RAPIDE","tagNew":"✨ NEW","bSub":"Joue n’importe quel MP3 de ton PC","bChoose":"📂 Choisir","bTip":"Importer un fichier audio","promo":"Diamants gratuits !","promoFree":"Gratuit","emptyMine":"Aucun morceau importé pour le moment. Utilise « Play My Song » pour ajouter un MP3 ou un autre fichier audio de ton PC.","noteEdm":"🎧 Électro et style NCS : les titres NCS officiels demandent une licence pour les jeux, donc ils ne sont pas inclus. Voici des morceaux EDM, pop et trance libres de droits (CC0) du même style. Ajoute tes propres musiques avec « Play My Song ».","emptyFavs":"Aucun favori pour le moment. Touche ♥ sur un morceau pour le retrouver ici.","emptyList":"Aucun morceau dans cette liste.","credit":"Musiques libres de droits (CC0) : classiques remixés, EDM, pop et trance de WSOS Live Studio (wsos.app), plus country, rap, reggae, funk, afrobeats, disco, hardstyle et la série 200–900 BPM. Ajoute tes propres morceaux avec Ma propre musique. La recherche joue des extraits de 30 secondes via Deezer.","delConfirm":"Supprimer « {a} » de Ma musique ?","deleted":"Morceau supprimé.","myMusic":"Ma musique","limit12":"Limite de 12 morceaux importés. Supprime-en un pour continuer.","myTrack":"Mon morceau","added":"« {a} » ajouté · {b} BPM","tooShort":"Morceau trop court (4 secondes minimum).","badFormat":"Format audio non reconnu.","gems20":"+20 diamants !","unT":"« {a} » — {b}","unPrice":"Prix : {a} 💎 · Tu as {b} 💎.","unGo":"Débloquer pour {a} 💎","unGet":"Obtenir des diamants","unNope":"Pas assez de diamants : prends le paquet gratuit.","unDone":"« {a} » débloqué !","loadName":"Analyse de « {a} »…","pauseNow":"♪ {a} · Score {b}","bestOf":"Record {a} : {b}","sending":"Envoi du score…","sent":"Score enregistré ✓","sentRank":"Score enregistré ✓ Rang en ligne : #{a}","expired":"Session expirée : reconnecte-toi pour envoyer ton score.","refused":"Score refusé (limite : 5000 points).","notSent":"Score non envoyé ({a}).","offline":"Score non envoyé (hors ligne).","accIn":"👤 Connecté : {a}","accOut":"Déconnexion","accPrompt":"Connecte-toi avec Freebuff pour envoyer tes scores au classement en ligne.","accBtn":"👤 Se connecter avec Freebuff","accGuest":"Joueur","tabWorld":"Monde","tabBpm":"BPM","comboL":"COMBO","jPerfect":"PARFAIT !","jGreat":"SUPER !","jGood":"BIEN","jBad":"MAUVAIS","jMiss":"RATÉ","maxCombo":"Combo max : {a}","accLbl":"Précision : {a} %","gemsGot":"Gemmes +{a}","tutTitle":"🎓 COMMENT JOUER","tutStart":"▶ Lancer le tutoriel","tutOwn":"🎵 Ma propre musique","tutOk":"J’ai compris","dockTut":"Comment jouer","howBtn":"🎓 Comment jouer","bTitle":"Ma propre musique","th_twilight":"Crépuscule","tutS1":"<b>Se déplacer :</b> <kbd>←</kbd> <kbd>→</kbd> ou <kbd>A</kbd> <kbd>D</kbd>, ou avec la souris.","tutS2":"<b>Le saut est automatique :</b> la bille saute à chaque temps. Vise la tuile suivante.","tutS3":"<b>Vise le centre :</b> ✨ Parfait (+3), Super (+2), Bien (+1), Mauvais (0, combo perdu), Raté (partie terminée).","tutS4":"<b>Change de difficulté :</b> <kbd>1</kbd> Facile · <kbd>2</kbd> Normal · <kbd>3</kbd> Difficile. <kbd>Échap</kbd> met en pause.","tutS5":"💎 Gagne des gemmes avec ton score et débloque les titres VIP. Choisis ta musique avec <b>Ma propre musique</b>.","tutMine":"Tu préfères tes propres morceaux ? Importe un MP3 : le tempo est détecté automatiquement.","tutTip1":"Déplace-toi avec ← → ou A D — ou avec la souris","tutTip2":"Le saut est automatique : vise la tuile !","tutTip3":"Vise le centre pour un PARFAIT !","tutTip4":"Mauvais = 0 pt, Raté = fin de partie. Prêt ?","tutDone":"TUTORIEL TERMINÉ !","tutEndMsg":"Bravo ! Tu es prêt à jouer.","tutSub":"Tu connais les bases : choisis un morceau et c’est parti !","noteBpm":"⚡ Hardstyle et la série BPM Rush 200–900. Le BPM est affiché tel quel ; la cadence des sauts est adaptée pour rester jouable.","noteWorld":"🌍 Country, rap, reggae, reggaeton, funk, afrobeats, disco et plus — des morceaux CC0."}};
+Object.assign(I18N.en,{"bSub":"From your PC or from the web","bSearch":"🔎 Search","srPh":"Song or artist…","srGo":"Search","srWait":"Searching…","srNone":"No result. Try another name.","srErr":"Search is not available right now.","srNote":"30-second previews via Deezer. You can also add your own audio file.","emptyMine":"No track yet. Choose an audio file from your PC or search a song above."});Object.assign(I18N.fr,{"bSub":"De ton PC ou du web","bSearch":"🔎 Chercher","srPh":"Titre ou artiste…","srGo":"Chercher","srWait":"Recherche…","srNone":"Aucun résultat. Essaie un autre titre.","srErr":"La recherche n’est pas disponible pour le moment.","srNote":"Extraits de 30 secondes via Deezer. Tu peux aussi ajouter ton propre fichier audio.","emptyMine":"Aucun morceau pour le moment. Choisis un fichier audio de ton PC ou cherche une musique ci-dessus."});
+Object.assign(I18N.en,{"saveLbl":"💾 Saves & backups","saveCloud":"☁️ Save to my account","loadCloud":"⬇️ Load from my account","expBtn":"📤 Export backup file","impBtn":"📥 Import backup file","saveOk":"Saved to your account ✓","saveLoad":"Backup loaded ✓","saveExp":"Backup file exported ✓","saveImp":"Backup loaded from file ✓","saveBad":"Invalid backup file.","saveSign":"Sign in with Freebuff to use account saves.","saveErr":"Save failed. Try again.","saveOver":"This replaces your current progress. Continue?","saveEmpty":"No save in your account yet.","saveNote":"Saves include best scores, gems, favorites, unlocked songs and settings. Custom MP3 files stay on this device."});
+Object.assign(I18N.fr,{"saveLbl":"💾 Sauvegardes","saveCloud":"☁️ Sauvegarder sur mon compte","loadCloud":"⬇️ Charger depuis mon compte","expBtn":"📤 Exporter une sauvegarde","impBtn":"📥 Importer une sauvegarde","saveOk":"Sauvegardé sur ton compte ✓","saveLoad":"Sauvegarde chargée ✓","saveExp":"Fichier de sauvegarde exporté ✓","saveImp":"Sauvegarde importée ✓","saveBad":"Fichier de sauvegarde invalide.","saveSign":"Connecte-toi avec Freebuff pour les sauvegardes du compte.","saveErr":"Échec de la sauvegarde. Réessaie.","saveOver":"Cela remplace ta progression actuelle. Continuer ?","saveEmpty":"Aucune sauvegarde sur ton compte.","saveNote":"Les sauvegardes contiennent les meilleurs scores, diamants, favoris, morceaux débloqués et réglages. Les MP3 perso restent sur cet appareil."});
+let LANG=lsGet('th_lang','en')==='fr'?'fr':'en';
+function T(k){const d=I18N[LANG]||I18N.en;return d[k]!=null?d[k]:(I18N.en[k]!=null?I18N.en[k]:k)}
+function tf(k,a,b){let s=T(k);if(a!=null)s=s.replace('{a}',a);if(b!=null)s=s.replace('{b}',b);return s}
+function sTitle(s){return LANG==='fr'&&s.fr?s.fr:s.title}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const CY=4,SP=6.2,TL=5,THW=.9,AR=.42,ARC=2.3,TAU=6.2832;
+const DIFF=[{mx:.95,w:1.05},{mx:1.55,w:.96},{mx:2.15,w:.88}];
+const THEMES=[
+{k:'neon',ball:['#fff','#7ff','#1a9cd6'],glow:'80,240,255',t1:'90,235,255',t2:'160,250,255',bg:['#160a30','#1d0d40','#100726','#05030c'],off:0,sat:85,lit:50,rb:0},
+{k:'sunset',ball:['#fff','#ffd27a','#ff5e7a'],glow:'255,160,110',t1:'255,170,90',t2:'255,225,150',bg:['#3a1030','#5e1b3f','#2a0a22','#0a0308'],off:310,sat:90,lit:56,rb:0},
+{k:'ocean',ball:['#fff','#aef','#1e7fd6'],glow:'90,170,255',t1:'80,190,255',t2:'170,230,255',bg:['#071a38','#0c2e58','#06142a','#02060e'],off:190,sat:88,lit:52,rb:0},
+{k:'twilight',ball:['#fff','#ffd1f5','#a855f7'],glow:'230,140,255',t1:'255,150,230',t2:'220,170,255',bg:['#1a0b3c','#34135e','#160a2c','#060212'],off:280,sat:88,lit:54,rb:0},
+{k:'rainbow',ball:['#fff','#ffb3f0','#a05cff'],glow:'230,140,255',t1:'255,150,230',t2:'200,170,255',bg:['#1c0a3a','#2a0f56','#150728','#06020e'],off:0,sat:90,lit:56,rb:1}];
+const SONGS=[
+{id:'fur-elise',title:'Für Elise',art:'Beethoven · Deep House',file:'fur-elise-deep-house.mp3',cover:'covers/fur-elise.svg',cat:'classics',bpm:120,sec:64,ls:.5,energy:6,price:0,tag:'hot'},
+{id:'rondo',title:'Rondo alla Turca',art:'Mozart · Drum & Bass',file:'rondo-alla-turca-dnb.mp3',cover:'covers/rondo.svg',cat:'classics',bpm:174.001,sec:66.2067,ls:.5,energy:8,price:0,tag:'fast'},
+{id:'fifth',title:'Symphony No. 5',fr:'Symphonie n°5',art:'Beethoven · Techno',file:'fifth-symphony-techno.mp3',cover:'covers/fifth.svg',cat:'classics',bpm:130.001,sec:59.0767,ls:.5,energy:8,price:0,tag:''},
+{id:'ode',title:'Ode to Joy',fr:'Ode à la Joie',art:'Beethoven · Festival House',file:'ode-to-joy-festival-house.mp3',cover:'covers/ode.svg',cat:'classics',bpm:128,sec:60,ls:.5,energy:8,price:0,tag:''},
+{id:'nachtmusik',title:'Eine kleine Nachtmusik',art:'Mozart · Disco',file:'nachtmusik-disco.mp3',cover:'covers/nachtmusik.svg',cat:'classics',bpm:120,sec:64,ls:.5,energy:7,price:0,tag:''},
+{id:'mountain',title:'In the Hall of the Mountain King',fr:'Le Roi de la Montagne',art:'Grieg · Trap',file:'mountain-king-trap.mp3',cover:'covers/mountain.svg',cat:'classics',bpm:140.003,sec:68.57,ls:.5,energy:7,price:0,tag:''},
+{id:'toccata',title:'Toccata',art:'Bach · Synthwave',file:'toccata-synthwave.mp3',cover:'covers/toccata.svg',cat:'classics',bpm:100,sec:57.6,ls:.5,energy:6,price:0,tag:''},
+{id:'stadium',title:'Stadium Spark',art:'WSOS Live Studio · EDM',file:'stadium-spark.mp3',cover:'covers/stadium.svg',cat:'electro',bpm:128,sec:60,ls:.5,energy:9,price:0,tag:'new'},
+{id:'gold',title:'Gold Confetti Drop',art:'WSOS Live Studio · EDM',file:'gold-confetti-drop.mp3',cover:'covers/confetti.svg',cat:'electro',bpm:125.998,sec:60.9533,ls:.5,energy:9,price:0,tag:''},
+{id:'pastel',title:'Pastel Overdrive',art:'WSOS Live Studio · Future Bass',file:'pastel-overdrive.mp3',cover:'covers/pastel.svg',cat:'electro',bpm:140.003,sec:68.57,ls:.5,energy:8,price:0,tag:''},
+{id:'morning',title:'Morning Lap',art:'WSOS Live Studio · Pop',file:'morning-lap.mp3',cover:'covers/morning.svg',cat:'electro',bpm:120,sec:64,ls:.5,energy:7,price:0,tag:''},
+{id:'neon-floor',title:'Neon Floor',art:'WSOS Live Studio · House',file:'neon-floor.mp3',cover:'covers/neon-floor.svg',cat:'electro',bpm:123.998,sec:61.9367,ls:.5,energy:8,price:0,tag:''},
+{id:'bright',title:'Bright Weather Club',art:'WSOS Live Studio · Pop',file:'bright-weather-club.mp3',cover:'covers/bright.svg',cat:'electro',bpm:118.003,sec:65.0833,ls:.5,energy:7,price:0,tag:''},
+{id:'altitude',title:'Altitude Letters',art:'WSOS Live Studio · Trance',file:'altitude-letters.mp3',cover:'covers/altitude.svg',cat:'electro',bpm:137.997,sec:69.5667,ls:.5,energy:9,price:80,tag:''},
+{id:'sugar',title:'Sugar Glass Sky',art:'WSOS Live Studio · Future Bass',file:'sugar-glass-sky.mp3',cover:'covers/sugar.svg',cat:'electro',bpm:150,sec:64,ls:.5,energy:7,price:40,tag:''},
+{id:'thunder',title:'Thunderhead Parade',art:'WSOS Live Studio · EDM',file:'thunderhead-parade.mp3',cover:'covers/thunder.svg',cat:'electro',bpm:128,sec:60,ls:.5,energy:10,price:60,tag:''},
+{id:'midnight',title:'Midnight Overpass',art:'WSOS Live Studio · Synthwave',file:'midnight-overpass.mp3',cover:'covers/midnight.svg',cat:'electro',bpm:96,sec:60,ls:.5,energy:6,price:0,tag:''},
+{id:'prairie-freight-line',title:'Prairie Freight Line',fr:'Le Convoi des Prairies',art:'WSOS Live Studio · Country',file:'prairie-freight-line.mp3',cover:'covers/prairie-freight-line.svg',cat:'world',bpm:120,sec:64,ls:.5,energy:7,price:0,tag:'new'},
+{id:'sawdust-two-step',title:'Sawdust Two-Step',fr:'Pas de Deux Sciure',art:'WSOS Live Studio · Country',file:'sawdust-two-step.mp3',cover:'covers/sawdust-two-step.svg',cat:'world',bpm:103.998,sec:64.616667,ls:.5,energy:6,price:0,tag:''},
+{id:'iron-gate-anthem',title:'Iron Gate Anthem',art:'WSOS Live Studio · Rap',file:'iron-gate-anthem.mp3',cover:'covers/iron-gate-anthem.svg',cat:'world',bpm:144,sec:66.666667,ls:.5,energy:8,price:0,tag:''},
+{id:'midnight-slide',title:'Midnight Slide',art:'WSOS Live Studio · Rap',file:'midnight-slide.mp3',cover:'covers/midnight-slide.svg',cat:'world',bpm:140.003,sec:68.57,ls:.5,energy:8,price:0,tag:''},
+{id:'iron-bridge-steppers',title:'Iron Bridge Steppers',art:'WSOS Live Studio · Reggae',file:'iron-bridge-steppers.mp3',cover:'covers/iron-bridge-steppers.svg',cat:'world',bpm:80,sec:60,ls:.5,energy:6,price:0,tag:''},
+{id:'velvet-perreo',title:'Velvet Perreo',art:'WSOS Live Studio · Reggaeton',file:'velvet-perreo.mp3',cover:'covers/velvet-perreo.svg',cat:'world',bpm:90,sec:64,ls:.5,energy:8,price:0,tag:''},
+{id:'copper-rails',title:'Copper Rails',art:'WSOS Live Studio · Drum & Bass',file:'copper-rails.mp3',cover:'covers/copper-rails.svg',cat:'electro',bpm:174.001,sec:66.206667,ls:.5,energy:8,price:0,tag:''},
+{id:'foundry-signal',title:'Foundry Signal',art:'WSOS Live Studio · Techno',file:'foundry-signal.mp3',cover:'covers/foundry-signal.svg',cat:'electro',bpm:130.001,sec:59.076667,ls:.5,energy:9,price:0,tag:''},
+{id:'grease-monkey-groove',title:'Grease Monkey Groove',art:'WSOS Live Studio · Funk',file:'grease-monkey-groove.mp3',cover:'covers/grease-monkey-groove.svg',cat:'world',bpm:107.998,sec:62.223333,ls:.5,energy:7,price:0,tag:''},
+{id:'lagos-midnight-market',title:'Lagos Midnight Market',fr:'Marché de Nuit de Lagos',art:'WSOS Live Studio · Afrobeats',file:'lagos-midnight-market.mp3',cover:'covers/lagos-midnight-market.svg',cat:'world',bpm:120,sec:64,ls:.5,energy:8,price:0,tag:'new'},
+{id:'roller-rink-royale',title:'Roller Rink Royale',art:'WSOS Live Studio · Disco',file:'roller-rink-royale.mp3',cover:'covers/roller-rink-royale.svg',cat:'world',bpm:122.002,sec:62.95,ls:.5,energy:8,price:0,tag:''},
+{id:'hardstyle-storm',title:'Hardstyle Storm',art:'BuffTiles Studio · Hardstyle',file:'hardstyle-storm.mp3',cover:'covers/hardstyle-storm.svg',cat:'bpm',bpm:150,sec:25.6,ls:.5,energy:9,price:0,tag:'new'},
+{id:'hardstyle-rush',title:'Hardstyle Rush',art:'BuffTiles Studio · Rawstyle',file:'hardstyle-rush.mp3',cover:'covers/hardstyle-rush.svg',cat:'bpm',bpm:155,sec:24.774194,ls:.5,energy:10,price:0,tag:''},
+{id:'bpm200',title:'Turbo 200',art:'BuffTiles Studio · BPM Rush',file:'bpm200.mp3',cover:'covers/bpm200.svg',cat:'bpm',bpm:200,sec:24,ls:.5,energy:9,price:0,tag:''},
+{id:'bpm300',title:'Blitz 300',art:'BuffTiles Studio · BPM Rush',file:'bpm300.mp3',cover:'covers/bpm300.svg',cat:'bpm',bpm:300,sec:24,ls:.5,energy:9,price:0,tag:''},
+{id:'bpm400',title:'Frenzy 400',art:'BuffTiles Studio · BPM Rush',file:'bpm400.mp3',cover:'covers/bpm400.svg',cat:'bpm',bpm:400,sec:24,ls:.5,energy:9,price:0,tag:''},
+{id:'bpm500',title:'Velocity 500',art:'BuffTiles Studio · BPM Rush',file:'bpm500.mp3',cover:'covers/bpm500.svg',cat:'bpm',bpm:500,sec:24,ls:.5,energy:9,price:0,tag:''},
+{id:'bpm600',title:'Apex 600',art:'BuffTiles Studio · BPM Rush',file:'bpm600.mp3',cover:'covers/bpm600.svg',cat:'bpm',bpm:600,sec:24,ls:.5,energy:9,price:0,tag:''},
+{id:'bpm700',title:'Warp 700',art:'BuffTiles Studio · BPM Rush',file:'bpm700.mp3',cover:'covers/bpm700.svg',cat:'bpm',bpm:700,sec:24,ls:.5,energy:9,price:0,tag:''},
+{id:'bpm800',title:'Hyper 800',art:'BuffTiles Studio · BPM Rush',file:'bpm800.mp3',cover:'covers/bpm800.svg',cat:'bpm',bpm:800,sec:24,ls:.5,energy:9,price:0,tag:''},
+{id:'bpm900',title:'Singularity 900',art:'BuffTiles Studio · BPM Rush',file:'bpm900.mp3',cover:'covers/bpm900.svg',cat:'bpm',bpm:900,sec:24,ls:.5,energy:10,price:0,tag:'new'}];
+function hopOf(b){let h=b,n=0;while(h>160&&n<6){h/=2;n++}n=0;while(h<80&&n<6){h*=2;n++}return h}
+for(const s of SONGS){s.hop=hopOf(s.bpm);s.beats=Math.round(s.sec*s.bpm/60)}
+const tutSong={id:'tutorial',title:'Tutorial Beat',fr:'Rythme du tutoriel',art:'BuffTiles Academy',file:'tutorial-beat.mp3',cover:'covers/tutorial.svg',cat:'tutorial',bpm:90,hop:90,sec:21.333333,ls:.5,energy:3,price:0,tag:''};
+let BEST=[lsNum('th_b0'),lsNum('th_b1',lsNum('th_best')),lsNum('th_b2')];
+let df=clamp((lsNum('th_df',2)||2)-1,0,2),D=DIFF[df];
+let tI=0,TH=THEMES[0],GEMS=lsNum('th_gem',20),TAB='all',ME=null,UNPENDING=null,BUSY=false;
+let FAVS=new Set(parseList(lsGet('th_fav','[]'))),UNLOCK=new Set(parseList(lsGet('th_unlock','[]'))),CUSTOM=[];let SRS=[],SQ='',SSTATE='';const DZB={};
+let TAB_DEFAULT=lsGet('th_song','fur-elise');
+let W=0,H=0,F=0,HZ=0,DPR=1,BG=null;
+function mkBG(){BG=ctx.createLinearGradient(0,0,0,H);BG.addColorStop(0,TH.bg[0]);BG.addColorStop(.34,TH.bg[1]);BG.addColorStop(.36,TH.bg[2]);BG.addColorStop(1,TH.bg[3])}
+function rs(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);F=H*1.15;HZ=H*.34;mkBG()}
+addEventListener('resize',rs);rs();
+function setTheme(t){t=clamp(t|0,0,THEMES.length-1);tI=t;TH=THEMES[t];lsSet('th_theme',t);mkBG();const cy=$('thCyc');if(cy){cy.querySelector('i').style.background='linear-gradient(135deg,'+TH.ball[0]+','+TH.ball[1]+','+TH.ball[2]+')';cy.querySelector('span').textContent=T('th_'+TH.k)}document.querySelectorAll('#thList .thb').forEach((b,k)=>{b.classList.toggle('on',k===t);b.setAttribute('aria-pressed',k===t?'true':'false')})}
+let AC=null,MG=null,SG=null;
+function au(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;AC=new C();MG=AC.createGain();MG.gain.value=.82;MG.connect(AC.destination);SG=AC.createGain();SG.gain.value=.9;SG.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}
+function note(f,dt,d,v,ty){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+dt;o.type=ty||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(SG);o.start(t);o.stop(t+d+.03)}
+function blip(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(760,t);o.frequency.exponentialRampToValueAtTime(430,t+.05);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.08,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g);g.connect(SG);o.start(t);o.stop(t+.11)}
+function chime(){if(!AC)return;note(1046.5,0,.25,.1,'sine');note(1318.5,.07,.25,.09,'sine');note(1568,.14,.35,.1,'sine')}
+function failSfx(){if(!AC)return;note(220,0,.35,.15,'sawtooth');note(147,.1,.5,.15,'sawtooth')}
+async function bufDz(id){if(DZB[id])return DZB[id];const r=await fetch('/api/music/audio?id='+id);if(!r.ok)throw new Error('http '+r.status);const ab=await r.arrayBuffer();const b=await AC.decodeAudioData(ab);const ks=Object.keys(DZB);if(ks.length>=2)delete DZB[ks[0]];DZB[id]=b;return b}
+async function bufFor(s){au();if(s.dz)return await bufDz(s.dz);if(s.custom)return await AC.decodeAudioData(s.data.slice(0));const r=await fetch('/songs/'+s.file);if(!r.ok)throw new Error('http '+r.status);const ab=await r.arrayBuffer();return await AC.decodeAudioData(ab)}
+function metaFor(s){const beat=60/s.hop;return s.custom||s.dz?{beat,loopStart:0,loopEnd:s.loopEnd}:{beat,loopStart:s.ls,loopEnd:s.ls+s.sec}}
+let PV=null;
+function stopPrev(){if(PV){const p=PV;PV=null;clearTimeout(p.timer);try{p.src.stop()}catch(e){}try{p.g.disconnect()}catch(e){}document.querySelectorAll('.song.pvw').forEach(e=>e.classList.remove('pvw'))}}
+async function togglePrev(s){if(!s||st!==0)return;if(PV&&PV.id===s.id){stopPrev();return}stopPrev();au();let buf;try{buf=await bufFor(s)}catch(e){toast(T('prevErr'));return}prepDz(s,buf);if(PV||st!==0)return;const src=AC.createBufferSource(),g=AC.createGain();src.buffer=buf;src.connect(g);g.connect(MG);const t=AC.currentTime,ls=s.custom?0:s.ls;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.8,t+.08);src.start(t,ls);const dur=Math.min(s.sec||s.dur||15,15);const timer=setTimeout(()=>{if(PV&&PV.id===s.id){const n=AC.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(.8,n);g.gain.linearRampToValueAtTime(.0001,n+.18);try{src.stop(n+.22)}catch(e){}setTimeout(()=>{if(PV&&PV.src===src)stopPrev()},250)}},dur*1000);PV={id:s.id,src,g,timer};const row=LIST.querySelector('.song[data-id="'+cssq(s.id)+'"]');if(row)row.classList.add('pvw')}
+function cssq(s){return(window.CSS&&CSS.escape)?CSS.escape(s):String(s).replace(/["\\]/g,'\\$&')}
+let SRC=null,T0=0,SONG=null,BEAT=.5,MSPD=5,LAST=null,RUN=0;
+let ts=[],bs=0,st=0,sc=0,i=0,air=false,x=0,y=0,z=0,camX=0,tg=0,fl=0,useM=false,mx=-1,kl=false,kr=false;
+let trail=[],pts=[],rings=[],sh=0,shx=0,shy=0,pop=0,flash=0,fps=60,fc=0,ft=0,hintT=0;
+let TUT=false,combo=0,maxCombo=0,jc={p:0,g:0,gd:0,b:0,m:0},lastJudge='',judTick=0,acc=0,judArr=[],endTmr=0,stars=[],mArm=0,mLastX=null,mT=false;
+function stopMusic(){if(SRC){try{SRC.stop()}catch(e){}try{SRC.disconnect()}catch(e){}SRC=null}}
+function gen(mm){const gi=bs+ts.length;let tx=0;if(TUT){const seq=[0,-1.4,-1.4,1.4,1.4,0,2,2,-2,-2,1.2,-1.6,0];tx=seq[gi%seq.length]}else if(gi>0){const m=mm||Math.min(D.mx,3.2);const p=ts[ts.length-1].x;let o=0;if(Math.random()>=.15){const d=Math.random()<.5?-1:1;o=d*m*(.55+.45*Math.random());if(m>1.6)o=d*Math.min(Math.abs(o),2.6);if(Math.abs(p+o)>2.9)o=-o}tx=clamp(p+o,-3.1,3.1)}ts.push({x:tx,z:gi*SP,p:-9})}
+function reset(){ts=[];trail=[];pts=[];rings=[];judArr=[];sh=shx=shy=pop=flash=0;bs=0;sc=0;i=0;tg=0;air=false;x=0;y=0;z=0;camX=0;fl=0;combo=0;maxCombo=0;acc=0;lastJudge='';jc={p:0,g:0,gd:0,b:0,m:0};HS.firstChild.textContent='0';syncCmb();gen(0);for(let k=0;k<5;k++)gen(.9)}
+function nhop(){tg=i+1;if(bs+ts.length<=tg)gen();air=true}
+function startRun(s,buf,meta){au();stopPrev();stopMusic();clearTimeout(endTmr);endTmr=0;MISSFL.classList.remove('on');if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();closeOvs();SONG=s;BEAT=meta.beat;MSPD=Math.max(3.5,D.mx/(BEAT*.72));T0=AC.currentTime+.12;SRC=AC.createBufferSource();SRC.buffer=buf;SRC.loop=true;const le=Math.min(meta.loopEnd,buf.duration-.02);SRC.loopStart=Math.max(0,Math.min(meta.loopStart,le-.1));SRC.loopEnd=le;SRC.connect(MG);SRC.start(T0,SRC.loopStart);st=1;RUN++;useM=false;mx=-1;mArm=0;mLastX=null;kl=kr=false;LAST={s,buf,meta};document.body.classList.add('playing');DL.textContent=T('d'+df+'u');NOW.textContent='♪ '+sTitle(s)+' · '+Math.round(s.bpm)+' BPM';HINT.classList.toggle('off',TUT);clearTimeout(hintT);if(!TUT)hintT=setTimeout(()=>HINT.classList.add('off'),5000);TUTTIP.classList.toggle('on',TUT);if(TUT)updTutTip(0);if(!s.custom&&s.id!=='tutorial'){lsSet('th_song',s.id);TAB_DEFAULT=s.id}reset();nhop()}
+async function play(s){if(BUSY||!s)return;if(s.price&&!UNLOCK.has(s.id)){askUnlock(s);return}BUSY=true;stopPrev();const rows=[...LIST.querySelectorAll('.song')].filter(r=>r.dataset.id===s.id),btns=rows.map(r=>r.querySelector('.go')).filter(Boolean);btns.forEach(b=>{b.disabled=true;b.dataset.l=b.textContent;b.textContent='…'});try{au();const buf=await bufFor(s);prepDz(s,buf);const meta=metaFor(s);BUSY=false;startRun(s,buf,meta);if(s.dz)syncSRes()}catch(e){BUSY=false;toast(T('playErr'));btns.forEach(b=>{b.disabled=false;b.textContent=b.dataset.l})}}
+function submitScore(){if(TUT||!ME||sc<1)return;const d=df,s=sc,id=RUN,R=$('endR');R.textContent=T('sending');fetch('/api/score',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({diff:d,score:s})}).then(r=>r.json().catch(()=>null).then(j=>({ok:r.ok,status:r.status,j}))).then(res=>{if(RUN!==id||st!==2)return;if(res.ok){R.textContent=res.j&&res.j.rank?tf('sentRank',res.j.rank):T('sent')}else if(res.status===401){R.textContent=T('expired');const w=$('endInW');if(w)w.style.display=''}else if(res.status===400){R.textContent=T('refused')}else{R.textContent=tf('notSent',res.status)}}).catch(()=>{if(RUN===id&&st===2)R.textContent=T('offline')})}
+function syncCmb(){if(!CMBEL)return;CMBEL.firstChild.textContent='x'+combo;CMBEL.classList.toggle('on',combo>=2&&st===1);if(combo>=2){CMBEL.classList.remove('pop');void CMBEL.offsetWidth;CMBEL.classList.add('pop')}}
+function popJ(txt,kind,now){judArr.push({txt,kind,t:now});if(judArr.length>4)judArr.shift()}
+function setJ(kind){lastJudge=kind;judTick++;if(kind==='p')jc.p++;else if(kind==='g')jc.g++;else if(kind==='gd')jc.gd++;else if(kind==='b')jc.b++;else jc.m++;if(kind==='p'||kind==='g'||kind==='gd'){combo++;if(combo>maxCombo)maxCombo=combo}else combo=0;const tot=jc.p+jc.g+jc.gd+jc.b+jc.m;acc=tot?Math.round((jc.p*100+jc.g*75+jc.gd*50+jc.b*25)/tot):0;syncCmb()}
+function jSfx(kind){if(!AC)return;if(kind==='p'){note(1046.5,0,.16,.08,'sine');note(1318.5,.05,.18,.08,'sine');note(1568,.1,.22,.09,'sine');note(2093,.15,.28,.07,'sine')}else if(kind==='g'){note(880,0,.14,.08,'triangle');note(1174.7,.06,.2,.07,'triangle')}else if(kind==='gd'){note(698.5,0,.14,.07,'sine')}else if(kind==='b'){note(196,0,.18,.12,'sawtooth')}}
+function updTutTip(n){if(!TUTTIP)return;TUTTIP.textContent=T(n<3?'tutTip1':n<6?'tutTip2':n<9?'tutTip3':'tutTip4')}
+async function startTutorial(){if(BUSY)return;BUSY=true;stopPrev();try{au();const buf=await bufFor(tutSong),meta=metaFor(tutSong);BUSY=false;TUT=true;startRun(tutSong,buf,meta)}catch(e){BUSY=false;TUT=false;toast(T('playErr'))}}
+function openTut(){lsSet('th_tut','1');openOv(OVTUT)}
+function renderEndJ(tut,rw){const e=$('endJ');if(!e)return;e.replaceChildren();if(tut){e.append(mk('div','jstat',T('tutSub')));return}const add=(cls,txt,n)=>{const c=mk('span','jc '+cls);c.append(txt+' ',mk('b','',String(n)));e.append(c)};add('p','✨ '+T('jPerfect'),jc.p);add('gr','💚 '+T('jGreat'),jc.g);add('gd','✅ '+T('jGood'),jc.gd);add('b','⚠️ '+T('jBad'),jc.b);add('m','❌ '+T('jMiss'),jc.m);e.append(mk('div','jstat',tf('maxCombo',maxCombo)+' · '+tf('accLbl',acc)));if(rw>0)e.append(mk('div','jstat','💎 '+tf('gemsGot',rw)))}
+function endRun(tutWin){if(st!==2||endTmr===2)return;endTmr=2;const tut=TUT;const nb=!tut&&sc>BEST[df];if(nb){BEST[df]=sc;lsSet('th_b'+df,sc)}let rw=0;if(!tut){rw=Math.min(30,Math.floor(sc/10));if(rw>0){GEMS+=rw;lsSet('th_gem',GEMS);const pg=$('pgem');pg.classList.remove('pop');void pg.offsetWidth;pg.classList.add('pop');toast(tf('gemsGot',rw))}}syncTop();syncDiff();MISSFL.classList.remove('on');TUTTIP.classList.remove('on');CMBEL.classList.remove('on');$('endT').textContent=tut?(tutWin?T('tutDone'):T('endLose')):(nb?T('endWin'):T('endLose'));$('endS').textContent=sc;$('endM').textContent=tut?T('tutEndMsg'):tf('bestOf',T('d'+df),BEST[df]);$('endR').textContent='';renderEndJ(tut,rw);$('endInW').style.display=ME?'none':'';openOv(OVEND);if(ME&&!tut)submitScore()}
+function land(now){const t=ts[tg-bs],tol=THW*D.w,dx=Math.abs(x-t.x);let kind;if(TUT){if(dx<=tol*.22)kind='p';else if(dx<=tol*.48)kind='g';else if(dx<=tol*.75)kind='gd';else{kind='gd';x=t.x}}else{if(dx<=tol*.22)kind='p';else if(dx<=tol*.48)kind='g';else if(dx<=tol*.75)kind='gd';else if(dx<=tol)kind='b';else kind='m'}
+if(kind==='m'){air=false;st=2;fl=0;y=.8;sh=10;setJ('m');popJ(T('jMiss'),'m',now);stopMusic();failSfx();MISSFL.classList.add('on');clearTimeout(endTmr);endTmr=setTimeout(()=>endRun(false),650);return}
+air=false;i=tg;if(kind!=='b'){sc+=kind==='p'?3:kind==='g'?2:1;HS.firstChild.textContent=sc}t.p=now;if(ts.length>30){ts.shift();bs++}z=t.z;setJ(kind);popJ(kind==='p'?T('jPerfect'):kind==='g'?T('jGreat'):kind==='gd'?T('jGood'):T('jBad'),kind,now);if(kind==='b'){x+=(t.x-x)*.7;pop=.2;sh=3;fl=.12;jSfx('b');nhop();return}
+const hk=kind==='p'?(now*260)%360:kind==='g'?125:150;pop=kind==='p'?.7:kind==='g'?.5:.35;sh=kind==='p'?7:kind==='g'?5:3.5;rings.push({x:t.x,z:t.z,r:.3,rm:kind==='p'?2.6:kind==='g'?2.2:1.8,l:.34,m:.34,hue:hk,rb:kind==='p'?1:0});if(rings.length>12)rings.shift();const n=kind==='p'?26:kind==='g'?16:10;for(let k=0;k<n;k++){const a=Math.random()*TAU,v=1.2+Math.random()*4.2;pts.push({x:x+(Math.random()-.5)*.6,y:.05,z:t.z+(Math.random()-.5)*1.6,vx:Math.cos(a)*v,vy:2+Math.random()*4.4,vz:Math.sin(a)*v*.9,l:.4+Math.random()*.35,m:.75,hue:kind==='p'?Math.random()*360:hk})}if(pts.length>80)pts.splice(0,pts.length-80);jSfx(kind);if(kind==='p'&&!TUT)flash=.22;if(TUT){updTutTip(i);if(i>=12){st=2;clearTimeout(endTmr);endTmr=setTimeout(()=>endRun(true),420);return}}nhop()}
+function step(dt,now){if(st===3)return;sh*=Math.exp(-dt*10);shx=sh>.05?(Math.random()*2-1)*sh:0;shy=sh>.05?(Math.random()*2-1)*sh:0;pop*=Math.exp(-dt*14);flash*=Math.exp(-dt*7);for(let k=judArr.length-1;k>=0;k--){if(now-judArr[k].t>.8)judArr.splice(k,1)}for(let k=trail.length-1;k>=0;k--){trail[k].l-=dt;if(trail[k].l<=0)trail.splice(k,1)}for(let k=pts.length-1;k>=0;k--){const o=pts[k];o.l-=dt;if(o.l<=0){pts[k]=pts[pts.length-1];pts.pop();continue}o.vy-=12*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt}for(let k=rings.length-1;k>=0;k--){const o=rings[k];o.l-=dt;if(o.l<=0){rings.splice(k,1);continue}o.r=o.rm*(1-o.l/o.m)}if(st!==1){if(st===0)y=Math.abs(Math.sin(now*2.6))*.85;else{fl+=dt;y=Math.max(-9,y-fl*26*dt)}return}camX+=(x-camX)*Math.min(1,dt*8);if(!air)return;const raw=(AC.currentTime-T0)/BEAT-(tg-1),p=clamp(raw,0,1);const kd=(kr?1:0)-(kl?1:0);if(kd){useM=false;mArm=0;mLastX=null;x+=kd*MSPD*dt}else if(useM&&mx>=0){const tx=clamp(camX+(mx-W/2)*(mT?9:3.5)/F,-4.8,4.8);x+=(tx-x)*Math.min(1,dt*(mT?16:10))}x=clamp(x,-4.5,4.5);const t=ts[i-bs];z=t.z+p*SP;y=ARC*4*p*(1-p);const l=trail[trail.length-1];if(!l||Math.abs(l.wx-x)+Math.abs(l.wy-y)+Math.abs(l.wz-z)>.05){trail.push({wx:x,wy:y,wz:z,l:.26});if(trail.length>50)trail.shift()}if(pts.length<78&&Math.random()<.6)pts.push({x:x+(Math.random()-.5)*.3,y:y+.1,z:z+(Math.random()-.5)*.3,vx:(Math.random()-.5)*.6,vy:-.4-Math.random()*.6,vz:-.6-Math.random()*.8,l:.22+Math.random()*.15,m:.37,hue:(TH.off+i*47+Math.random()*70)%360});if(raw>=1)land(now)}
+function drawTile(t,gi,cz,now){const rF=t.z+TL/2-cz,rN=t.z-TL/2-cz;if(rN<.5)return;const sF=F/rF,sN=F/rN,hw=THW,x1=W/2+(t.x-hw-camX)*sF,x2=W/2+(t.x+hw-camX)*sF,x3=W/2+(t.x+hw-camX)*sN,x4=W/2+(t.x-hw-camX)*sN,yF=HZ+CY*sF,yN=HZ+CY*sN;const act=gi===i&&(st===1||st===3);const hue=(TH.rb?gi*47+now*50:gi*47+10+TH.off*.2)%360,sat=TH.rb?92:Math.max(78,TH.sat),lit=TH.rb?56:Math.max(48,TH.lit),lit2=act?lit+12:lit;
+const th=Math.max(2,sN*.09);ctx.fillStyle='hsl('+hue+','+sat+'%,'+Math.max(16,lit2-30)+'%)';ctx.beginPath();ctx.moveTo(x4,yN);ctx.lineTo(x3,yN);ctx.lineTo(x3,yN+th);ctx.lineTo(x4,yN+th);ctx.closePath();ctx.fill();
+const g=ctx.createLinearGradient(x1,yF,x4,yN);g.addColorStop(0,'hsl('+((hue+28)%360)+','+sat+'%,'+Math.min(78,lit2+14)+'%)');g.addColorStop(1,'hsl('+hue+','+sat+'%,'+Math.max(30,lit2-6)+'%)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x1,yF);ctx.lineTo(x2,yF);ctx.lineTo(x3,yN);ctx.lineTo(x4,yN);ctx.closePath();ctx.fill();
+const age=now-(t.p==null?-9:t.p);if(age>=0&&age<.35){ctx.fillStyle='rgba(255,255,255,'+((1-age/.35)*.55)+')';ctx.fill()}
+const M=(u,v)=>{const r=rF+(rN-rF)*v,s=F/r;return [W/2+(t.x+hw*u-camX)*s,HZ+CY*s]};
+ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=Math.max(1,sN*.018);ctx.strokeStyle='hsla('+((hue+180)%360)+',100%,90%,.72)';ctx.fillStyle='hsla('+((hue+180)%360)+',100%,90%,.3)';const poly=(ps)=>{ctx.beginPath();ps.forEach((q,k)=>{const p=M(q[0],q[1]);k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});ctx.closePath()};const pat=gi%6;
+if(pat===0){poly([[-.62,.14],[-.62,.86],[.62,.86],[.62,.14]]);ctx.stroke()}
+else if(pat===1){for(const v of [.28,.52,.76]){poly([[-.45,v+.12],[0,v-.06],[.45,v+.12]]);ctx.stroke()}}
+else if(pat===2){poly([[0,.14],[.6,.5],[0,.86],[-.6,.5]]);ctx.stroke();poly([[0,.32],[.26,.5],[0,.68],[-.26,.5]]);ctx.fill();ctx.stroke()}
+else if(pat===3){for(const u of [-.7,.7]){const a=M(u,.12),b=M(u,.88);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}poly([[-.3,.4],[0,.26],[.3,.4],[0,.6]]);ctx.fill()}
+else if(pat===4){for(const rr of [.34,.2]){const ps=[];for(let k=0;k<12;k++){const a=k/12*TAU;ps.push([Math.cos(a)*rr,.5+Math.sin(a)*rr*.34])}poly(ps);ctx.stroke()}}
+else{const c=M(0,.5),p1=M(0,.22);ctx.beginPath();ctx.arc(c[0],c[1],Math.max(1.5,sN*.13),0,TAU);ctx.stroke();ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(p1[0],p1[1]);ctx.stroke()}
+ctx.restore();
+const sv=((now*.35+gi*.21)%1.6)-.3,sa=Math.max(0,1-Math.abs(sv-.5)*2.2);if(sa>.02){const v1=clamp(sv,0,1),v2=clamp(sv+.16,0,1),a1=M(-.85,v1),a2=M(.85,v1),a3=M(.85,v2),a4=M(-.85,v2);const lg=ctx.createLinearGradient(a1[0],a1[1],a2[0],a2[1]);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.5,'rgba(255,255,255,'+(sa*.28)+')');lg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(a1[0],a1[1]);ctx.lineTo(a2[0],a2[1]);ctx.lineTo(a3[0],a3[1]);ctx.lineTo(a4[0],a4[1]);ctx.closePath();ctx.fill()}
+ctx.strokeStyle='hsla('+hue+',100%,86%,'+(act?.95:.6)+')';ctx.lineWidth=Math.max(1,sN*.026);ctx.beginPath();ctx.moveTo(x1,yF);ctx.lineTo(x2,yF);ctx.lineTo(x3,yN);ctx.lineTo(x4,yN);ctx.closePath();ctx.stroke()}
+function drawRings(cz,now){for(let k=0;k<rings.length;k++){const o=rings[k],r=o.z-cz;if(r<.5)continue;const s=F/r,rx=o.r*s,al=o.l/o.m;if(rx<1)continue;const cx=W/2+(o.x-camX)*s;if(o.rb){const gr=ctx.createLinearGradient(cx-rx,0,cx+rx,0);for(let q=0;q<=5;q++)gr.addColorStop(q/5,'hsla('+((now*220+q*60)%360)+',100%,72%,'+(al*.95)+')');ctx.strokeStyle=gr}else ctx.strokeStyle='hsla('+o.hue+',100%,75%,'+(al*.85)+')';ctx.lineWidth=Math.max(1,al*4);ctx.beginPath();ctx.ellipse(cx,HZ+CY*s,rx,rx*.35,0,0,TAU);ctx.stroke()}}
+function drawPts(cz){for(let k=0;k<pts.length;k++){const p=pts[k],r=p.z-cz;if(r<.5||p.y<-.2)continue;const s=F/r,px=W/2+(p.x-camX)*s,py=HZ+(CY-p.y)*s,rad=Math.max(1,.1*s*(.4+.6*p.l/p.m));ctx.fillStyle='hsla('+p.hue+',95%,68%,'+(p.l/p.m)+')';ctx.beginPath();ctx.arc(px,py,rad,0,TAU);ctx.fill()}}
+function drawTrail(cz){for(let k=0;k<trail.length;k++){const p=trail[k],r=p.wz-cz;if(r<.5)continue;const s=F/r,px=W/2+(p.wx-camX)*s,py=HZ+(CY-p.wy)*s,rr=AR*s*(.35+.55*p.l/.26);ctx.fillStyle='rgba('+TH.t1+','+(p.l*.9)+')';ctx.beginPath();ctx.arc(px,py,rr*1.6,0,TAU);ctx.fill();ctx.fillStyle='rgba('+TH.t2+','+(p.l*2)+')';ctx.beginPath();ctx.arc(px,py,rr*.6,0,TAU);ctx.fill()}}
+function drawBall(cz){const r=z-cz;if(r<1)return;const s=F/r,bx=W/2+(x-camX)*s,by=HZ+(CY-y)*s,br=AR*s;ctx.fillStyle='rgba(0,0,0,'+(.4*Math.max(0,1-y/3))+')';ctx.beginPath();ctx.ellipse(bx,HZ+CY*s,br,br*.35,0,0,TAU);ctx.fill();ctx.fillStyle='rgba('+TH.glow+',.22)';ctx.beginPath();ctx.arc(bx,by,br*(1.7+pop*.6),0,TAU);ctx.fill();const g=ctx.createRadialGradient(-br*.35,-br*.35,br*.1,0,0,br);g.addColorStop(0,TH.ball[0]);g.addColorStop(.5,TH.ball[1]);g.addColorStop(1,TH.ball[2]);ctx.save();ctx.translate(bx,by);ctx.scale(1+pop*.45,1-pop*.4);ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,br,0,TAU);ctx.fill();ctx.restore()}
+function drawStars(now){if(!stars.length){for(let k=0;k<64;k++)stars.push({x:Math.random(),y:Math.random()*.34,s:Math.random()*1.6+.4,p:Math.random()*TAU})}const hue=(TH.off+now*18)%360;const hg=ctx.createRadialGradient(W/2,HZ,0,W/2,HZ,F*.55);hg.addColorStop(0,'hsla('+hue+',95%,62%,.32)');hg.addColorStop(.5,'hsla('+((hue+50)%360)+',95%,55%,.13)');hg.addColorStop(1,'hsla('+hue+',95%,50%,0)');ctx.fillStyle=hg;ctx.fillRect(0,0,W,HZ+F*.3);for(let k=0;k<stars.length;k++){const o=stars[k],tw=.55+.45*Math.sin(now*2+o.p),sx=((o.x*W+now*(6+o.s*8))%W),sy=o.y*H;ctx.fillStyle='hsla('+((hue+o.s*90)%360)+',100%,82%,'+(.25+.55*tw)+')';ctx.beginPath();ctx.arc(sx,sy,o.s*tw,0,TAU);ctx.fill()}const bh=(now*30+hue)%360;for(let k=0;k<3;k++){const bx=W*(.2+.3*k)+Math.sin(now*.5+k*2)*W*.12;const g2=ctx.createLinearGradient(bx,0,bx+W*.08,HZ);g2.addColorStop(0,'hsla('+((bh+k*90)%360)+',100%,70%,0)');g2.addColorStop(1,'hsla('+((bh+k*90)%360)+',100%,70%,.10)');ctx.fillStyle=g2;ctx.beginPath();ctx.moveTo(bx,0);ctx.lineTo(bx+W*.07,0);ctx.lineTo(bx-W*.03,HZ);ctx.lineTo(bx-W*.12,HZ);ctx.closePath();ctx.fill()}}
+function drawJud(now){for(let k=0;k<judArr.length;k++){const o=judArr[k],age=now-o.t;if(age<0||age>.8)continue;const u=age/.8,sc0=age<.12?1.6-age/.12*.6:(age<.3?1+Math.sin((age-.12)/.18*Math.PI)*.22:1),al=u>.6?1-(u-.6)/.4:1,cx=W/2,cy=HZ+(CY-y)*F/9-F*.10-u*F*.05;ctx.save();ctx.translate(cx,cy);ctx.scale(sc0,sc0);ctx.globalAlpha=al;ctx.textAlign='center';ctx.textBaseline='middle';const fs=o.kind==='p'?Math.max(34,F*.062):o.kind==='g'?Math.max(30,F*.054):o.kind==='gd'?Math.max(26,F*.046):o.kind==='b'?Math.max(28,F*.05):Math.max(36,F*.068);ctx.font='italic 900 '+fs+'px "Segoe UI",system-ui,sans-serif';ctx.lineWidth=Math.max(4,fs*.14);ctx.strokeStyle='rgba(10,4,28,.85)';ctx.lineJoin='round';let fill;if(o.kind==='p'){const gr=ctx.createLinearGradient(-fs*2.2,0,fs*2.2,0);for(let q=0;q<=6;q++)gr.addColorStop(q/6,'hsl('+((now*240+q*51)%360)+',100%,66%)');fill=gr}else fill=o.kind==='g'?'#6bffb0':o.kind==='gd'?'#4ade80':o.kind==='b'?'#ffe066':'#ff4d5e';ctx.strokeText(o.txt,0,0);ctx.fillStyle=fill;ctx.fillText(o.txt,0,0);if(o.kind==='p'){for(let q=0;q<6;q++){const a=now*3+q*1.05,rr=fs*(1.6+u*.6);ctx.fillStyle='hsl('+((now*240+q*60)%360)+',100%,75%)';ctx.beginPath();ctx.arc(Math.cos(a)*rr,Math.sin(a)*rr*.5,fs*.07,0,TAU);ctx.fill()}}if(o.kind==='g'&&age<.3){ctx.strokeStyle='rgba(107,255,176,'+(1-age/.3)+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,fs*(.9+age*3),0,TAU);ctx.stroke()}ctx.restore()}}
+function render(now){ctx.fillStyle=BG;ctx.fillRect(0,0,W,H);drawStars(now);const cz=z-9;ctx.save();ctx.translate(shx,shy);for(let gi=bs+ts.length-1;gi>=i;gi--){const t=ts[gi-bs];if(t.z-TL/2<cz+.5)break;drawTile(t,gi,cz,now)}drawRings(cz,now);drawPts(cz);drawTrail(cz);drawBall(cz);ctx.restore();if(flash>.01){ctx.fillStyle='rgba(255,255,255,'+Math.min(.85,flash)+')';ctx.fillRect(0,0,W,H)}drawJud(now)}
+let last=0;
+function frame(ms){const now=ms/1000,dt=last?Math.min(.05,now-last):0;last=now;step(dt,now);render(now);if(dt>0){fc++;ft+=dt;if(ft>=.5){fps=Math.round(fc/ft);fc=0;ft=0;FS.textContent=fps+' '+T('fps')}}requestAnimationFrame(frame)}
+let toastT=0;
+function toast(msg){TOAST.textContent=msg;TOAST.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>TOAST.classList.remove('on'),2600)}
+function openOv(el){stopPrev();OVS.forEach(o=>{if(o!==el)o.classList.remove('on')});el.classList.add('on')}
+function closeOvs(){OVS.forEach(o=>o.classList.remove('on'))}
+function ovOn(){return OVS.find(o=>o.classList.contains('on'))||null}
+function syncTabs(){TABS.forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB))}
+function syncDiff(){D=DIFF[df];DL.textContent=T('d'+df+'u');DCHIPS.forEach(b=>{const k=+b.dataset.d;b.classList.toggle('on',k===df);const e=b.querySelector('i');if(e)e.textContent='★ '+(BEST[k]||'—')})}
+function syncTop(){$('lvN').textContent=Math.min(99,1+Math.floor((BEST[0]+BEST[1]+BEST[2])/20));$('favN').textContent=FAVS.size;$('gemN').textContent=GEMS;syncShop()}
+function syncShop(){const e=$('shN');if(e)e.textContent=GEMS}
+function selDiff(k){df=clamp(k,0,2);D=DIFF[df];lsSet('th_df',df+1);syncDiff()}
+function buildThemes(){const box=$('thList');if(!box)return;box.replaceChildren();THEMES.forEach((t,k)=>{const b=mk('button','thb'+(k===tI?' on':''));b.type='button';b.setAttribute('aria-pressed',k===tI?'true':'false');const d=mk('i');d.style.background='linear-gradient(135deg,'+t.ball[0]+','+t.ball[1]+','+t.ball[2]+')';b.append(d,mk('span','',T('th_'+t.k)));b.addEventListener('click',()=>setTheme(k));box.append(b)})}
+function applyLang(){const d=I18N[LANG];document.documentElement.lang=LANG;document.title=d.docTitle;const md=document.querySelector('meta[name="description"]');if(md)md.content=d.metaDesc;document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=T(e.dataset.i)});document.querySelectorAll('[data-it]').forEach(e=>{e.title=T(e.dataset.it)});document.querySelectorAll('[data-ia]').forEach(e=>{e.setAttribute('aria-label',T(e.dataset.ia))});document.querySelectorAll('[data-ih]').forEach(e=>{e.innerHTML=T(e.dataset.ih)});const ab=$('aboutBan');if(ab)ab.alt=T('aboutBanAlt');const lb=$('langBox');if(lb)[...lb.children].forEach(b=>{b.classList.toggle('on',b.dataset.lang===LANG);b.setAttribute('aria-pressed',b.dataset.lang===LANG?'true':'false')});const ln=$('langN');if(ln)ln.textContent=LANG.toUpperCase();const bl=$('bLang');if(bl)bl.setAttribute('aria-label',T('langLbl')+': '+(LANG==='fr'?'Français → English':'English → Français'));CUSTOM.forEach(s=>{s.art=T('myMusic')+' · '+Math.round(s.hop)+' BPM'});const ce=$('thCyc');if(ce)ce.querySelector('span').textContent=T('th_'+TH.k);if(TUT)updTutTip(i);buildThemes();syncDiff();syncTop();renderList(true);renderAcc();if(SONG&&(st===1||st===3)){NOW.textContent='♪ '+sTitle(SONG)+' · '+Math.round(SONG.bpm)+' BPM';if(st===3){const t=$('pzT');if(t)t.textContent=tf('pauseNow',sTitle(SONG),sc)}}}
+function setLang(l){LANG=l==='fr'?'fr':'en';lsSet('th_lang',LANG);applyLang()}
+function renderAcc(){const box=$('accBox');if(box){if(ME){const p=mk('p','sub',tf('accIn',ME.name||T('accGuest')));const f=document.createElement('form');f.method='post';f.action='/auth/freebuff/signout';const b=mk('button','btn ghost',T('accOut'));b.type='submit';f.append(b);box.replaceChildren(p,f)}else{const p=mk('p','sub',T('accPrompt'));const a=mk('a','btn y authlink',T('accBtn'));a.href='/auth/freebuff/signin?returnTo=/';box.replaceChildren(p,a)}}const ew=$('endInW');if(ew)ew.style.display=ME?'none':''}
+const SVID=/^[A-Za-z0-9_.-]{1,64}$/;
+function saveData(){return {app:'bufftiles',v:1,savedAt:Date.now(),best:[...BEST],gems:GEMS,favs:[...FAVS],unlock:[...UNLOCK],lang:LANG,df:df+1,theme:tI,tut:lsGet('th_tut','')==='1'?'1':'',song:TAB_DEFAULT}}
+function svMsg(t,err){const e=$('svMsg');if(e){e.textContent=t;e.style.color=err?'#ff8a8a':''}}
+function applySave(d){if(!d||typeof d!=='object'||Array.isArray(d)||d.app!=='bufftiles'||d.v!==1)return false;const bi=Array.isArray(d.best)?d.best:[];for(let k=0;k<3;k++){const v=Number(bi[k]);BEST[k]=Number.isFinite(v)&&v>0?Math.min(5000,Math.floor(v)):0;lsSet('th_b'+k,BEST[k])}const g=Number(d.gems);if(Number.isFinite(g)){GEMS=Math.max(0,Math.min(99999,Math.floor(g)));lsSet('th_gem',GEMS)}const cl=a=>Array.isArray(a)?[...new Set(a.filter(x=>typeof x==='string'&&SVID.test(x)))].slice(0,300):[];FAVS=new Set(cl(d.favs));lsSet('th_fav',JSON.stringify([...FAVS]));UNLOCK=new Set(cl(d.unlock));lsSet('th_unlock',JSON.stringify([...UNLOCK]));if(d.lang==='fr'||d.lang==='en')setLang(d.lang);const dv=Number(d.df);if(dv>=1&&dv<=3)selDiff(dv-1);const tv=Number(d.theme);if(Number.isInteger(tv))setTheme(tv);lsSet('th_tut',d.tut==='1'?'1':'');if(typeof d.song==='string'&&SVID.test(d.song)&&byId(d.song)){TAB_DEFAULT=d.song;lsSet('th_song',d.song)}syncDiff();syncTop();syncTabs();renderList(true);renderAcc();return true}
+async function cloudSave(){if(!ME){svMsg(T('saveSign'),1);return}try{const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(saveData())});if(r.status===401){ME=null;renderAcc();svMsg(T('saveSign'),1);return}if(!r.ok)throw 0;svMsg(T('saveOk'))}catch(e){svMsg(T('saveErr'),1)}}
+async function cloudLoad(){if(!ME){svMsg(T('saveSign'),1);return}if(!window.confirm(T('saveOver')))return;try{const r=await fetch('/api/save',{credentials:'same-origin'});if(r.status===401){ME=null;renderAcc();svMsg(T('saveSign'),1);return}if(!r.ok)throw 0;const j=await r.json();if(!j||!j.save){svMsg(T('saveEmpty'),1);return}if(!applySave(j.save)){svMsg(T('saveBad'),1);return}svMsg(T('saveLoad'))}catch(e){svMsg(T('saveErr'),1)}}
+function exportSave(){try{const b=new Blob([JSON.stringify(saveData(),null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=mk('a');a.href=u;a.download='bufftiles-save-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);svMsg(T('saveExp'))}catch(e){svMsg(T('saveErr'),1)}}
+async function importSaveFile(f){if(!f||f.size>50000){svMsg(T('saveBad'),1);return}try{const d=JSON.parse(await f.text());if(!window.confirm(T('saveOver')))return;if(!applySave(d)){svMsg(T('saveBad'),1);return}svMsg(T('saveImp'))}catch(e){svMsg(T('saveBad'),1)}}
+function initAcc(){fetch('/auth/freebuff/session',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(d=>{ME=d&&d.user||null;renderAcc()}).catch(()=>{ME=null;renderAcc()})}
+let lbd=1;
+function openLB(){openOv(OVLB);loadLB(df)}
+function loadLB(d){lbd=d;LBT.forEach(b=>b.classList.toggle('on',+b.dataset.d===d));const LBL=$('lbl');LBL.replaceChildren(mk('div','lbe',T('lbLoading')));fetch('/api/leaderboard?diff='+d,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(renderLB).catch(()=>{LBL.replaceChildren(mk('div','lbe',T('lbUnavail')))})}
+function renderLB(j){const LBL=$('lbl');LBL.replaceChildren();const row=(rk,name,score,me)=>{const e=mk('div','lbr'+(me?' me':''));e.append(mk('span','lrp',rk),mk('span','lrn',name==null?T('player'):String(name)),mk('span','lrs',String(score)));LBL.append(e)};const top=j.top||[];if(!top.length)LBL.append(mk('div','lbe',T('lbEmpty')));top.forEach((r,k)=>row(k===0?'🥇':k===1?'🥈':k===2?'🥉':'#'+(k+1),r.name||T('player'),r.score,!!r.me));if(j.me)row('#'+j.me.rank,T('you'),j.me.score,true)}
+function openShop(){syncShop();openOv(OVSHOP)}
+function openSettings(){syncDiff();renderAcc();openOv(OVSET)}
+function claimFree(){GEMS+=20;lsSet('th_gem',GEMS);syncTop();const pg=$('pgem');pg.classList.remove('pop');void pg.offsetWidth;pg.classList.add('pop');const b=$('shClaim');if(OVSHOP.classList.contains('on')){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}toast(T('gems20'))}
+function askUnlock(s){UNPENDING=s;$('unT').textContent=tf('unT',sTitle(s),s.art);$('unB').textContent=tf('unPrice',s.price,GEMS);$('unY').textContent=GEMS>=s.price?tf('unGo',s.price):T('unGet');openOv(OVUNLOCK)}
+function confirmUnlock(){const s=UNPENDING;if(!s)return;if(GEMS<s.price){closeOvs();openShop();toast(T('unNope'));return}GEMS-=s.price;UNLOCK.add(s.id);lsSet('th_gem',GEMS);lsSet('th_unlock',JSON.stringify([...UNLOCK]));UNPENDING=null;closeOvs();syncTop();renderList(true);toast(tf('unDone',sTitle(s)));play(s)}
+function pauseGame(){if(st!==1)return;st=3;try{AC.suspend()}catch(e){}const t=$('pzT');if(t)t.textContent=tf('pauseNow',sTitle(SONG),sc);openOv(OVPAUSE)}
+function resumeGame(){if(st!==3)return;closeOvs();st=1;try{AC.resume()}catch(e){}}
+function quitGame(){stopMusic();clearTimeout(endTmr);endTmr=0;st=0;fl=0;air=false;kl=kr=false;TUT=false;useM=false;MISSFL.classList.remove('on');TUTTIP.classList.remove('on');CMBEL.classList.remove('on');trail=[];judArr=[];closeOvs();document.body.classList.remove('playing');reset();renderList(true);syncTop()}
+function allSongs(){return SONGS.concat(CUSTOM,SRS)}
+function byId(id){return allSongs().find(s=>s.id===id)}
+function tabSongs(){if(TAB==='classics')return SONGS.filter(s=>s.cat==='classics');if(TAB==='edm')return SONGS.filter(s=>s.cat==='electro');if(TAB==='world')return SONGS.filter(s=>s.cat==='world');if(TAB==='bpm')return SONGS.filter(s=>s.cat==='bpm');if(TAB==='vip')return SONGS.filter(s=>s.price>0);if(TAB==='favs')return allSongs().filter(s=>FAVS.has(s.id));if(TAB==='mine')return CUSTOM;return SONGS}
+function defaultSong(){const arr=tabSongs();if(!arr.length)return SONGS[0];const last=arr.find(s=>s.id===TAB_DEFAULT);if(last&&(!last.price||UNLOCK.has(last.id)))return last;return arr.find(s=>!s.price||UNLOCK.has(s.id))||arr[0]}
+const EQSVG='<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><rect x="1" y="6" width="2" height="5" rx="1"/><rect x="5" y="2" width="2" height="9" rx="1"/><rect x="9" y="4" width="2" height="7" rx="1"/></svg>';
+function prepDz(s,buf){if(!s.dz||s.hop)return;let bpm=120;try{bpm=detectBPM(buf)}catch(e){}if(!(bpm>40&&bpm<220))bpm=120;const hop=Math.round(hopOf(bpm)*100)/100,hd=60/hop,hops=Math.max(1,Math.floor(buf.duration/hd));s.bpm=hop;s.hop=hop;s.dur=buf.duration;s.loopEnd=Math.min(buf.duration,hops*hd)}
+function searchEl(){const w=mk('div','srch');w.id='srchWrap';const f=mk('div','srchF'),inp=mk('input','srchIn');inp.id='srchIn';inp.type='search';inp.autocomplete='off';inp.maxLength=80;inp.placeholder=T('srPh');inp.setAttribute('aria-label',T('srPh'));inp.value=SQ;const btn=mk('button','hx y sm srchB',T('srGo'));btn.id='srchBtn';btn.type='button';f.append(inp,btn);const res=mk('div','srchR');res.id='srchRes';w.append(f,mk('p','srchN',T('srNote')),res);syncSRes(res);return w}
+function syncSRes(el){const res=el||$('srchRes');if(!res)return;res.replaceChildren();const msg=SSTATE==='wait'?T('srWait'):SSTATE==='err'?T('srErr'):SSTATE==='none'?T('srNone'):'';if(msg){res.append(mk('p','srchM',msg));return}SRS.forEach(s=>res.append(songRow(s)))}
+async function doSearch(){const inp=$('srchIn'),q=((inp&&inp.value)||'').trim().slice(0,80);if(!q){if(inp)inp.focus();return}SQ=q;SSTATE='wait';syncSRes();try{const r=await fetch('/api/music/search?q='+encodeURIComponent(q));if(!r.ok)throw new Error('http '+r.status);const j=await r.json(),tr=Array.isArray(j&&j.tracks)?j.tracks:[];const list=tr.map(t=>({id:'dz'+t.id,dz:t.id,name:t.artist+' — '+t.title,title:t.title,art:(t.artist+(t.album?' · '+t.album:'')).slice(0,60),bpm:0,hop:0,dur:0,loopEnd:0,energy:6,price:0,cover:/^https:\/\/(cdn-images|e-cdns-images)\.dzcdn\.net\//.test(t.cover||'')?t.cover:'covers/import.svg',added:Date.now()}));if(SQ!==q)return;SRS=list;SSTATE=SRS.length?'':'none';syncSRes()}catch(e){if(SQ===q){SSTATE='err';syncSRes()}}}
+function openSearch(){TAB='mine';syncTabs();renderList();const w=$('srchWrap');if(w)w.scrollIntoView({block:'start'});const i=$('srchIn');if(i)i.focus()}
+function songRow(s){const isPv=!!(PV&&PV.id===s.id),fav=FAVS.has(s.id),locked=!!s.price&&!UNLOCK.has(s.id);const r=mk('article','song'+(isPv?' pvw':''));r.dataset.id=s.id;const cov=mk('button','cov');cov.type='button';cov.dataset.act='prev';cov.title=T('prevTip');cov.setAttribute('aria-label',tf('prevAria',sTitle(s)));const img=mk('img');img.src=s.custom?'covers/import.svg':s.cover;img.alt='';img.draggable=false;cov.append(img,mk('span','tri','▶'));const inf=mk('div','inf');inf.append(mk('h3','',sTitle(s)),mk('p','art',s.art));const meta=mk('div','meta');const bpm=mk('span','bpm');bpm.innerHTML=EQSVG;bpm.append(s.bpm?' '+Math.round(s.bpm)+' BPM':' 30 s');const fb=mk('button','fav'+(fav?' on':''),'♥');fb.type='button';fb.dataset.act='fav';fb.title=fav?T('favDel'):T('favAdd');fb.setAttribute('aria-label',fb.title);meta.append(mk('span','cr','👑'.repeat(s.energy>=9?3:s.energy>=7?2:1)),bpm);if(!s.dz)meta.append(fb);inf.append(meta);const act=mk('div','act');if(s.price){const pr=mk('span','price'+(locked?'':' own'),locked?'💎 '+s.price:'✓ VIP');if(locked)pr.dataset.act='go';act.append(pr)}const go=mk('button','go'+(locked?' y':''),locked?T('unlock'):T('play'));go.type='button';go.dataset.act='go';act.append(go);if(s.custom){const dl=mk('button','del','✕');dl.type='button';dl.dataset.act='del';dl.title=T('delTip');dl.setAttribute('aria-label',dl.title);act.append(dl)}r.append(cov,inf,act);if(s.tag){r.append(mk('span','badge '+s.tag,s.tag==='hot'?T('tagHot'):s.tag==='fast'?T('tagFast'):T('tagNew')))}return r}
+function bannerEl(){const b=mk('div','banner');const tx=mk('div','btx');tx.append(mk('b','',T('bTitle')),mk('span','',T('bSub')));const btn=mk('button','hx y sm',T('bChoose'));btn.type='button';btn.id='bannerGo';btn.title=T('bTip');const sb=mk('button','hx sm alt',T('bSearch'));sb.type='button';sb.id='bannerSearch';const act=mk('div','bact');act.append(btn,sb);b.append(mk('div','bic','🎵'),tx,act);return b}
+function promoEl(){const p=mk('button','promo');p.type='button';p.id='promoBtn';const g=mk('div','pgem','💎');g.append(mk('i','','x20'));p.append(g,mk('span','ptxt',T('promo')),mk('span','hx y sm',T('promoFree')));return p}
+function renderList(keep){const sy=LIST.scrollTop,frag=document.createDocumentFragment();if(TAB==='all'){frag.append(bannerEl());SONGS.forEach((s,k)=>{if(k===4)frag.append(promoEl());frag.append(songRow(s))})}else if(TAB==='mine'){frag.append(bannerEl());frag.append(searchEl());if(!CUSTOM.length&&!SRS.length)frag.append(mk('div','empty',T('emptyMine')));CUSTOM.forEach(s=>frag.append(songRow(s)))}else{const arr=tabSongs();if(TAB==='edm')frag.append(mk('div','note',T('noteEdm')));if(TAB==='world')frag.append(mk('div','note',T('noteWorld')));if(TAB==='bpm')frag.append(mk('div','note',T('noteBpm')));if(!arr.length)frag.append(mk('div','empty',TAB==='favs'?T('emptyFavs'):T('emptyList')));arr.forEach(s=>frag.append(songRow(s)))}frag.append(mk('p','credit',T('credit')));LIST.replaceChildren(frag);LIST.scrollTop=keep?sy:0}
+function toggleFav(id){if(FAVS.has(id))FAVS.delete(id);else FAVS.add(id);lsSet('th_fav',JSON.stringify([...FAVS]));syncTop();renderList(true)}
+async function delCustom(s){if(!window.confirm(tf('delConfirm',s.name)))return;if(PV&&PV.id===s.id)stopPrev();CUSTOM=CUSTOM.filter(c=>c.id!==s.id);try{await dbDel(s.id)}catch(e){}if(FAVS.delete(s.id))lsSet('th_fav',JSON.stringify([...FAVS]));syncTop();renderList(true);toast(T('deleted'))}
+function idb(){return new Promise((res,rej)=>{let r;try{r=indexedDB.open('bufftiles',1)}catch(e){rej(e);return}r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('songs'))r.result.createObjectStore('songs',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function idbtx(mode,fn){return idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('songs',mode),os=t.objectStore('songs'),q=fn(os);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);t.oncomplete=()=>db.close();t.onerror=()=>{db.close();rej(t.error)}}))}
+const dbPut=o=>idbtx('readwrite',os=>os.put(o)),dbDel=id=>idbtx('readwrite',os=>os.delete(id));
+async function loadMine(){let rows;try{rows=await idbtx('readonly',os=>os.getAll())}catch(e){return}if(!Array.isArray(rows))return;CUSTOM=rows.filter(r=>r&&r.data&&r.id).map(r=>({id:r.id,custom:true,name:r.name,title:r.name,art:T('myMusic')+' · '+Math.round(r.hop)+' BPM',bpm:r.hop,hop:r.hop,dur:r.dur,loopEnd:r.loopEnd,energy:6,price:0,cover:'',data:r.data,added:r.added||0}));CUSTOM.sort((a,b)=>b.added-a.added);if(TAB==='mine'||TAB==='favs')renderList(true)}
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+for(let len=2;len<=n;len<<=1){const ang=-2*Math.PI/len,wr=Math.cos(ang),wi=Math.sin(ang);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<len/2;j++){const ur=re[i+j],ui=im[i+j],vr=re[i+j+len/2]*cr-im[i+j+len/2]*ci,vi=re[i+j+len/2]*ci+im[i+j+len/2]*cr;re[i+j]=ur+vr;im[i+j]=ui+vi;re[i+j+len/2]=ur-vr;im[i+j+len/2]=ui-vi;const nc=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nc}}}}
+function detectBPM(buf){const sr0=buf.sampleRate,R=Math.max(1,Math.round(sr0/11025)),sr=sr0/R;const ch0=buf.getChannelData(0),ch1=buf.numberOfChannels>1?buf.getChannelData(1):ch0;const len=Math.min(Math.floor(sr*60),Math.floor(buf.length/R));const s=new Float32Array(Math.max(0,len));for(let i=0;i<len;i++){let a=0;const o=i*R;for(let k=0;k<R;k++)a+=ch0[o+k]+ch1[o+k];s[i]=a/(2*R)}const N=1024,hop=128;if(s.length<N*4)return 120;const frames=Math.floor((s.length-N)/hop),win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=.5-.5*Math.cos(TAU*i/(N-1));let prev=new Float32Array(N/2),cur=new Float32Array(N/2);const on=new Float32Array(frames),re=new Float32Array(N),im=new Float32Array(N);for(let k=0;k<frames;k++){const off=k*hop;for(let j=0;j<N;j++){re[j]=s[off+j]*win[j];im[j]=0}fft(re,im);let flux=0,lf=0;for(let b=1;b<N/2;b++){const mag=Math.log1p(Math.hypot(re[b],im[b])*20);cur[b]=mag;const d=mag-prev[b];if(d>0){flux+=d;if(b<N*.06)lf+=d*2}}on[k]=flux+lf;const tmp=prev;prev=cur;cur=tmp}const fps=sr/hop,mw=Math.round(fps*.4),on2=new Float32Array(frames);let sum=0;for(let k=0;k<frames;k++){sum+=on[k];if(k>=2*mw+1)sum-=on[k-2*mw-1];on2[k]=Math.max(0,on[k]-sum/(Math.min(k,2*mw)+1))}let mxx=0;for(let k=0;k<frames;k++)if(on2[k]>mxx)mxx=on2[k];if(mxx>0)for(let k=0;k<frames;k++)on2[k]/=mxx;const cache=new Map();function ac(lagF){const key=Math.round(lagF*100);if(cache.has(key))return cache.get(key);const L=Math.floor(lagF),fr=lagF-L;let a=0,c=0;for(let k=0;k+L+1<frames;k++){const v=on2[k];a+=v*(on2[k+L]*(1-fr)+on2[k+L+1]*fr);c+=v*v}const r=c>0?a/c:0;cache.set(key,r);return r}function score(bpm){const lag=fps*60/bpm;let a=0,w=0;for(let m=1;m<=4;m++){if(lag*m<frames*.5){a+=ac(lag*m)/m;w+=1/m}}return w>0?a/w:0}const prior=b=>Math.exp(-.5*Math.pow(Math.log(b/120)/.42,2));const cand=[];for(let b=62;b<=186;b+=.5)cand.push([b,score(b)*prior(b)]);cand.sort((a,b)=>b[1]-a[1]);if(!(cand[0][1]>.01))return 120;let base=cand[0][0],bs=cand[0][1];for(let b=base-1;b<=base+1;b+=.05){const v=score(b)*prior(b);if(v>bs){bs=v;base=b}}return base}
+FI.addEventListener('change',async()=>{const f=FI.files&&FI.files[0];FI.value='';if(!f)return;if(CUSTOM.length>=12){toast(T('limit12'));return}au();stopPrev();closeOvs();$('loadT').textContent=tf('loadName',f.name);openOv(OVLOAD);try{const ab=await f.arrayBuffer();let dec;try{dec=await AC.decodeAudioData(ab.slice(0))}catch(e){throw new Error('decode')}if(dec.duration<4)throw new Error('court');let bpm=120;try{bpm=detectBPM(dec)}catch(e){}if(!(bpm>40&&bpm<220))bpm=120;let hop=Math.round(hopOf(bpm)*100)/100;const hd=60/hop,hops=Math.max(1,Math.floor(dec.duration/hd));const rec={id:'u'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),name:(f.name.replace(/\.[^.]+$/,'').slice(0,48)||T('myTrack')),bpm:hop,hop:hop,dur:dec.duration,loopEnd:Math.min(dec.duration,hops*hd),added:Date.now(),data:ab};try{await dbPut(rec)}catch(e){}const s={id:rec.id,custom:true,name:rec.name,title:rec.name,art:T('myMusic')+' · '+Math.round(hop)+' BPM',bpm:hop,hop:hop,dur:rec.dur,loopEnd:rec.loopEnd,energy:6,price:0,cover:'',data:ab,added:rec.added};CUSTOM.unshift(s);closeOvs();toast(tf('added',s.name,Math.round(hop)));startRun(s,dec,metaFor(s))}catch(e){closeOvs();toast(e&&e.message==='court'?T('tooShort'):T('badFormat'))}});
+LIST.addEventListener('click',e=>{const t=e.target.closest('[data-act],#bannerGo,#bannerSearch,#promoBtn,#srchBtn');if(!t)return;if(t.id==='bannerGo'){FI.click();return}if(t.id==='bannerSearch'){openSearch();return}if(t.id==='srchBtn'){doSearch();return}if(t.id==='promoBtn'){claimFree();return}const row=t.closest('.song');if(!row)return;const s=byId(row.dataset.id);if(!s)return;const act=t.dataset.act;if(act==='prev')togglePrev(s);else if(act==='fav')toggleFav(s.id);else if(act==='del')delCustom(s);else if(act==='go')play(s)});LIST.addEventListener('keydown',e=>{if(e.target&&e.target.id==='srchIn'&&e.key==='Enter'){e.preventDefault();doSearch()}});
+TABS.forEach(b=>b.addEventListener('click',()=>{TAB=b.dataset.tab;syncTabs();renderList()}));
+DCHIPS.forEach(b=>b.addEventListener('click',()=>selDiff(+b.dataset.d)));
+$('thCyc').addEventListener('click',()=>setTheme((tI+1)%THEMES.length));
+$('pfav').addEventListener('click',()=>{TAB='favs';syncTabs();renderList()});
+$('pgem').addEventListener('click',openShop);
+$('bPre').addEventListener('click',()=>{const s=defaultSong();if(s)togglePrev(s)});
+$('bLb').addEventListener('click',openLB);
+$('bShop').addEventListener('click',openShop);
+$('bSet').addEventListener('click',openSettings);
+$('bTut').addEventListener('click',openTut);
+$('howBtn').addEventListener('click',openTut);
+$('tutOk').addEventListener('click',()=>{closeOvs()});
+$('tutStart').addEventListener('click',()=>{lsSet('th_tut','1');closeOvs();startTutorial()});
+$('tutOwn').addEventListener('click',()=>{lsSet('th_tut','1');closeOvs();FI.click()});
+$('aboutBtn').addEventListener('click',()=>openOv(OVABOUT));
+$('svSave').addEventListener('click',cloudSave);
+$('svLoad').addEventListener('click',cloudLoad);
+$('svExp').addEventListener('click',exportSave);
+$('svImp').addEventListener('click',()=>{const f=$('svFile');if(f)f.click()});
+$('svFile').addEventListener('change',()=>{const f=$('svFile');const file=f.files&&f.files[0];f.value='';importSaveFile(file)});
+document.querySelectorAll('#langBox button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));const bLg=$('bLang');if(bLg)bLg.addEventListener('click',()=>setLang(LANG==='fr'?'en':'fr'));
+LBT.forEach(b=>b.addEventListener('click',()=>loadLB(+b.dataset.d)));
+$('endReplay').addEventListener('click',()=>{if(LAST)startRun(LAST.s,LAST.buf,LAST.meta)});
+$('endMenu').addEventListener('click',quitGame);
+$('pzR').addEventListener('click',resumeGame);
+$('pzQ').addEventListener('click',quitGame);
+$('unY').addEventListener('click',confirmUnlock);
+$('unN').addEventListener('click',closeOvs);
+$('shClaim').addEventListener('click',claimFree);
+document.querySelectorAll('.jclose').forEach(b=>b.addEventListener('click',closeOvs));
+OVS.forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&(o===OVLB||o===OVSET||o===OVSHOP||o===OVUNLOCK||o===OVABOUT))closeOvs()}));
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;const k=e.code;if(OVLOAD.classList.contains('on'))return;if(OVUNLOCK.classList.contains('on')){if(k==='Escape')closeOvs();else if(k==='Enter'){e.preventDefault();confirmUnlock()}return}if(OVPAUSE.classList.contains('on')){if(k==='Escape'||k==='Enter'||k==='Space'){e.preventDefault();resumeGame()}return}if(OVEND.classList.contains('on')){if(k==='Enter'){e.preventDefault();$('endReplay').click()}else if(k==='Escape'){e.preventDefault();quitGame()}return}if(ovOn()){if(k==='Escape'){e.preventDefault();closeOvs()}return}if(st===1){if(k==='Escape'){e.preventDefault();pauseGame()}else if(k==='ArrowLeft'||k==='KeyA'){e.preventDefault();kl=true;useM=false}else if(k==='ArrowRight'||k==='KeyD'){e.preventDefault();kr=true;useM=false}else if(k==='Space'){e.preventDefault()}return}if(st!==0)return;if(k==='Digit1'||k==='Digit2'||k==='Digit3'||k==='Numpad1'||k==='Numpad2'||k==='Numpad3'){selDiff(+k.slice(-1)-1);return}if(k==='ArrowLeft'){e.preventDefault();selDiff(df-1);return}if(k==='ArrowRight'){e.preventDefault();selDiff(df+1);return}if(k==='Space'||k==='Enter'){e.preventDefault();const s=defaultSong();if(s)play(s)}});
+addEventListener('keyup',e=>{const k=e.code;if(k==='ArrowLeft'||k==='KeyA')kl=false;else if(k==='ArrowRight'||k==='KeyD')kr=false});
+addEventListener('blur',()=>{kl=false;kr=false});
+cv.addEventListener('pointerdown',e=>{mArm=1;mLastX=null;mx=e.clientX;mT=e.pointerType==='touch'||e.pointerType==='pen';if(st===1)useM=true});
+addEventListener('pointermove',e=>{if(st!==1)return;if(!mArm){if(mLastX==null){mLastX=e.clientX;return}if(Math.abs(e.clientX-mLastX)<24)return;mArm=1;mLastX=null}mx=e.clientX;mT=e.pointerType==='touch'||e.pointerType==='pen';useM=true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(st===1)pauseGame();stopPrev()}});
+syncTabs();setTheme(lsNum('th_theme',0));applyLang();loadMine();initAcc();reset();if(!lsGet('th_tut',''))setTimeout(openTut,700);
+window.BT={state:()=>({st,sc,df,TAB,GEMS,BEST:[...BEST],AC:AC&&AC.state,T0,BEAT,air,x,z,tg,i,SONG:SONG&&SONG.id,PV:PV&&PV.id,busy:BUSY,useM,kl,kr,MSPD,combo,maxCombo,j:Object.assign({},jc),acc,lastJudge,judTick,judN:judArr.length,tut:TUT,endShown:OVEND.classList.contains('on'),title:SONG?sTitle(SONG):''}),songs:()=>SONGS,custom:()=>CUSTOM,play,playDefault:()=>{const s=defaultSong();if(s)play(s)},startTutorial,openTutorial:openTut,search:doSearch,searchResults:()=>SRS,detectBPM,setGem:n=>{GEMS=n;lsSet('th_gem',n);syncTop()},pauseGame,resumeGame,quitGame,setLang,lang:()=>LANG,saveData,applySave};
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

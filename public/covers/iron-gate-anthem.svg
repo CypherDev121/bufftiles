@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08061a"/><stop offset=".55" stop-color="#241245"/><stop offset="1" stop-color="#4a1d7a"/></linearGradient>
+
+<filter id="gl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect width="200" height="200" fill="url(#bg)"/>
+
+<circle cx="100" cy="62" r="46" fill="#c084fc" opacity=".35" filter="url(#gl)"/>
+<g fill="#12081f"><rect x="14" y="96" width="26" height="80"/><rect x="44" y="78" width="24" height="98"/><rect x="132" y="84" width="24" height="92"/><rect x="160" y="100" width="26" height="76"/></g>
+<g fill="#ffd166" opacity=".85"><rect x="20" y="110" width="5" height="7"/><rect x="30" y="124" width="5" height="7"/><rect x="50" y="94" width="5" height="7"/><rect x="58" y="112" width="5" height="7"/><rect x="138" y="100" width="5" height="7"/><rect x="146" y="118" width="5" height="7"/><rect x="168" y="114" width="5" height="7"/><rect x="176" y="130" width="5" height="7"/></g>
+<path d="M8 170 L8 70 Q 100 18 192 70 L192 170" fill="none" stroke="#05030c" stroke-width="6"/>
+<g stroke="#2a1c48" stroke-width="3"><line x1="30" y1="72" x2="30" y2="170"/><line x1="52" y1="58" x2="52" y2="170"/><line x1="74" y1="50" x2="74" y2="170"/><line x1="126" y1="50" x2="126" y2="170"/><line x1="148" y1="58" x2="148" y2="170"/><line x1="170" y1="72" x2="170" y2="170"/></g>
+<path d="M30 102 Q 100 86 170 102" fill="none" stroke="#ffd166" stroke-width="3.4"/><circle cx="44" cy="78" r="5" fill="#ffd166"/><circle cx="156" cy="78" r="5" fill="#ffd166"/>
+<circle cx="100" cy="112" r="44" fill="#a855f7" opacity=".35" filter="url(#gl)"/>
+<g transform="translate(100 112)"><rect x="-16" y="-40" width="32" height="52" rx="16" fill="#2b2140" stroke="#ffd166" stroke-width="3.5"/><g stroke="#ffd166" stroke-width="2" opacity=".8"><line x1="-10" y1="-30" x2="10" y2="-30"/><line x1="-12" y1="-22" x2="12" y2="-22"/><line x1="-12" y1="-14" x2="12" y2="-14"/><line x1="-10" y1="-6" x2="10" y2="-6"/></g><rect x="-7" y="10" width="14" height="34" rx="5" fill="#181026" stroke="#ffd166" stroke-width="3"/><rect x="-12" y="40" width="24" height="7" rx="3.5" fill="#ffd166"/></g>
+<g fill="#e9d5ff" opacity=".85"><circle cx="22" cy="28" r="1.8"/><circle cx="60" cy="20" r="1.4"/><circle cx="140" cy="18" r="1.6"/><circle cx="176" cy="36" r="2"/><circle cx="100" cy="14" r="1.4"/></g>
+</svg>

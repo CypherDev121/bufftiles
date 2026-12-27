@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22041c"/><stop offset=".5" stop-color="#8a1260"/><stop offset="1" stop-color="#ff4fa3"/></linearGradient>
+
+<filter id="gl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect width="200" height="200" fill="url(#bg)"/>
+
+<circle cx="100" cy="92" r="52" fill="#ff4fa3" opacity=".38" filter="url(#gl)"/>
+<g stroke="#ffd6ef" fill="none" opacity=".7"><circle cx="100" cy="92" r="30" stroke-width="3"/><circle cx="100" cy="92" r="44" stroke-width="3" opacity=".5"/><circle cx="100" cy="92" r="58" stroke-width="3" opacity=".3"/></g>
+<g fill="#2a0622"><path d="M20 200 Q 16 140 26 100 Q 30 140 28 200 Z"/><path d="M26 100 Q 2 84 -6 96 Q 12 94 22 108 Z"/><path d="M26 100 Q 48 76 66 84 Q 44 94 32 104 Z"/><path d="M26 100 Q 4 62 -2 70 Q 14 80 24 94 Z"/><path d="M26 100 Q 52 58 68 68 Q 46 80 32 94 Z"/><path d="M180 200 Q 184 140 174 100 Q 170 140 172 200 Z"/><path d="M174 100 Q 198 84 206 96 Q 188 94 178 108 Z"/><path d="M174 100 Q 152 76 134 84 Q 156 94 168 104 Z"/><path d="M174 100 Q 196 62 202 70 Q 186 80 176 94 Z"/><path d="M174 100 Q 148 58 132 68 Q 154 80 168 94 Z"/></g>
+<g transform="translate(100 150)"><rect x="-38" y="-34" width="76" height="54" rx="8" fill="#180418" stroke="#ff7ad9" stroke-width="3"/><circle cx="-16" cy="-8" r="13" fill="#2b0a26" stroke="#ffd166" stroke-width="2.5"/><circle cx="-16" cy="-8" r="5" fill="#ffd166"/><circle cx="16" cy="-8" r="13" fill="#2b0a26" stroke="#ffd166" stroke-width="2.5"/><circle cx="16" cy="-8" r="5" fill="#ffd166"/></g>
+<g stroke="#ffd166" stroke-width="3" stroke-linecap="round" opacity=".85" fill="none"><path d="M60 96 Q 100 78 140 96"/><path d="M48 112 Q 100 88 152 112" opacity=".6"/></g>
+<g fill="#ffd6ef" opacity=".85"><circle cx="34" cy="38" r="2"/><circle cx="70" cy="22" r="1.5"/><circle cx="154" cy="28" r="2.2"/><circle cx="174" cy="62" r="1.6"/><circle cx="108" cy="18" r="1.4"/><circle cx="16" cy="76" r="1.4"/></g>
+</svg>
