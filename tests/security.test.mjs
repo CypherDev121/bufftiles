@@ -32,7 +32,7 @@ test('sanitizeSave keeps known fields, clamps numbers and strips bad ids', () =>
   const s = sanitizeSave({
     app: 'bufftiles', v: 1, best: [12.9, -3, '80', 1e9], gems: 500000,
     favs: ['gold', '<script>', 'gold', 'dz12', 'u_1'], unlock: ['iron-gate-anthem', 'a b'],
-    lang: 'de', df: 9, theme: -2, tut: 'x', song: '<img src=x onerror=1>', admin: true,
+    lang: 'de', df: 9, theme: -2, tut: 'x', song: '<img src=x onerror=1>', admin: true, savedAt: 1700000000000,
   })
   assert.deepEqual(s.best, [12, 0, 80])
   assert.equal(s.gems, 99999)
@@ -44,7 +44,7 @@ test('sanitizeSave keeps known fields, clamps numbers and strips bad ids', () =>
   assert.equal(s.tut, '')
   assert.equal(s.song, '')
   assert.equal('admin' in s, false)
-  assert.equal(typeof s.savedAt, 'number')
+  assert.equal(s.savedAt, 1700000000000, 'the original save time is kept')
 })
 
 test('sanitizeSave rejects malformed payloads and fills defaults', () => {
@@ -55,6 +55,7 @@ test('sanitizeSave rejects malformed payloads and fills defaults', () => {
   assert.equal(ok.theme, 0)
   assert.equal(ok.lang, 'en')
   assert.deepEqual(ok.favs, [])
+  assert.ok(Math.abs(ok.savedAt - Date.now()) < 5000, 'a missing save time is filled with now')
 })
 
 test('CSP allows the game script by hash only', async () => {
@@ -75,8 +76,8 @@ test('game page has one inline script, no inline handlers and no HTML string sin
   assert.equal(/javascript:/i.test(markup), false)
   const script = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'))
   for (const bad of ['eval(', 'new Function(', 'document.write(', 'insertAdjacentHTML', 'outerHTML']) assert.equal(script.includes(bad), false, bad)
-  const sinks = [...script.matchAll(/([A-Za-z0-9_$.]+)\.innerHTML\s*=/g)].map((m) => m[1]).sort()
-  assert.deepEqual(sinks, ['bpm', 'e'], 'innerHTML is allowed only for the constant EQ icon and the built-in dictionary')
+  const sinks = [...script.matchAll(/([A-Za-z0-9_$.]+)\.innerHTML\s*=\s*([^;}\n]+)/g)].map((m) => m[1] + '=' + m[2].trim()).sort()
+  assert.deepEqual(sinks, ['bpm=EQSVG', 'e=T(e.dataset.ih)'], 'innerHTML is allowed only for the constant EQ icon and the built-in dictionary')
 })
 
 test('game page has the save UI wired to /api/save', () => {

@@ -6,10 +6,10 @@
   "private": false,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/worker.js --bundle --format=esm --outfile=dist/worker.js --minify",
+    "build": "node tools/bt.mjs build",
     "dev": "wrangler dev --port 8787",
     "check": "node tools/bt.mjs check",
-    "test": "node --test tests/security.test.mjs",
+    "test": "node --test tests/security.test.mjs tests/save.test.mjs",
     "feature": "node tools/bt.mjs feature",
     "fix": "node tools/bt.mjs fix",
     "pr": "node tools/bt.mjs pr",

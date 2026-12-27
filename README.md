@@ -21,7 +21,7 @@ npm install
 npm run dev        # http://localhost:8787
 ```
 
-Le jeu est un seul fichier `public/index.html` (HTML + CSS + JS inline). Le serveur est un Cloudflare Worker (`src/worker.js` + `src/security.js`), construit dans `dist/worker.js`.
+Le jeu est un seul fichier `public/index.html` (HTML + CSS + JS inline). Le serveur est un Cloudflare Worker (`src/worker.js`, `src/save.js` + `src/security.js`), construit dans `dist/worker.js`.
 
 ```bash
 npm run build      # esbuild src/worker.js -> dist/worker.js
@@ -43,7 +43,8 @@ npm run check      # build + syntaxe du script du jeu + tests de sécurité
 
 ```
 public/            jeu (index.html), musiques, pochettes, icônes, manifest
-src/worker.js      Cloudflare Worker : routes, classement, sauvegardes, musique
+src/worker.js      Cloudflare Worker : routes, classement, musique, en-têtes
+src/save.js        routes de sauvegarde du compte (/api/save)
 src/security.js    fonctions de sécurité pures (validation, CSP, hash)
 tests/             tests node:test (sécurité, garde-fous XSS)
 tools/bt.mjs       CLI du projet (build, check, feature, fix, pr, release)

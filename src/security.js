@@ -47,7 +47,7 @@ export function sanitizeSave(body) {
   return {
     app: SAVE_APP,
     v: 1,
-    savedAt: Date.now(),
+    savedAt: Number.isFinite(Number(body.savedAt)) && Number(body.savedAt) > 0 ? Math.floor(Number(body.savedAt)) : Date.now(),
     best: [0, 1, 2].map((i) => clampInt(best[i], 0, 5000, 0)),
     gems: clampInt(body.gems, 0, 99999, 0),
     favs: sanitizeList(body.favs),

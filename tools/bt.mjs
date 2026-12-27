@@ -54,7 +54,7 @@ async function check() {
     rmSync(dir, { recursive: true, force: true })
   }
   console.log('✔ game script syntax OK (' + m[1].length + ' chars)')
-  run(process.execPath, ['--test', 'tests/security.test.mjs'])
+  run(process.execPath, ['--test', 'tests/security.test.mjs', 'tests/save.test.mjs'])
   console.log('✔ all checks passed')
 }
 
@@ -121,7 +121,7 @@ function help() {
 
 const [cmd = 'help', ...rest] = process.argv.slice(2)
 if (cmd === 'build') await build()
-else if (cmd === 'test') run(process.execPath, ['--test', 'tests/'])
+else if (cmd === 'test') run(process.execPath, ['--test', 'tests/security.test.mjs', 'tests/save.test.mjs'])
 else if (cmd === 'check') await check()
 else if (cmd === 'feature') newBranch('feat', rest)
 else if (cmd === 'fix') newBranch('fix', rest)

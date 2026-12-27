@@ -26,7 +26,7 @@ npm run fix -- mon-bug "Corriger mon bug"                     # branche fix/mon-
 ## 3. Modifier
 
 - Une branche = une modification.
-- Le jeu est dans `public/index.html` (HTML + CSS + JS inline, minifié). Le serveur est dans `src/worker.js` et `src/security.js`.
+- Le jeu est dans `public/index.html` (HTML + CSS + JS inline, minifié). Le serveur est dans `src/worker.js`, `src/save.js` et `src/security.js`.
 - Après toute modification de `src/`, reconstruis : `npm run build` (ou `npm run check`, qui construit et teste).
 - Règle XSS : jamais de texte externe dans `innerHTML`. Utilise `mk()` / `textContent` / `replaceChildren`.
 - Toute nouvelle donnée envoyée au worker est validée dans `src/security.js` et testée dans `tests/`.
