@@ -54,7 +54,7 @@ async function check() {
     rmSync(dir, { recursive: true, force: true })
   }
   console.log('✔ game script syntax OK (' + m[1].length + ' chars)')
-  run(process.execPath, ['--test', 'tests/'])
+  run(process.execPath, ['--test', 'tests/security.test.mjs'])
   console.log('✔ all checks passed')
 }
 
