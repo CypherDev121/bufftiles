@@ -1,22 +1,20 @@
-# Sécurité / Security
+# Security
 
-## Signaler une faille
+## Report a vulnerability
 
-N'ouvre pas d'issue publique pour une faille de sécurité.
-Ouvre un rapport privé : https://github.com/CypherDev121/bufftiles/security/advisories/new
+Do not open a public issue for a vulnerability.
+Open a private report: https://github.com/CypherDev121/bufftiles/security/advisories/new
 
-Do not open a public issue for a vulnerability. Use GitHub private vulnerability reporting.
+## Game XSS defenses
 
-## Défenses XSS du jeu
-
-- **Rendu sûr** : tout texte venant de l'extérieur (noms de morceaux, résultats de recherche Deezer, noms du classement, fichiers de sauvegarde) est affiché avec `textContent` ou `replaceChildren`. Le jeu n'utilise jamais `eval`, `new Function`, `document.write` ni gestionnaires d'événements dans le HTML.
-- **Content-Security-Policy** : le worker ajoute un en-tête CSP à chaque page HTML. Le script inline du jeu est autorisé par son hash SHA-256 exact, pas par `'unsafe-inline'`. Donc un script injecté ou un attribut `onerror=` est bloqué par le navigateur. Images limitées au site et aux pochettes Deezer officielles (`cdn-images.dzcdn.net`, `e-cdns-images.dzcdn.net`).
-- **Autres en-têtes** : `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`.
-- **Validation serveur** (`src/security.js`) : longueur et caractères de contrôle nettoyés, identifiants de morceaux limités à `[A-Za-z0-9_.-]`, pochettes limitées aux hôtes Deezer en HTTPS, sauvegardes filtrées et bornées (taille max 20 Ko), score limité à 5000.
-- **Sauvegardes** : `POST /api/save` exige une session Freebuff et la même origine (`Origin`), `GET /api/save` exige une session. Les réponses sont `Cache-Control: private, no-store`. Les fichiers de sauvegarde importés sont limités à 50 Ko et validés champ par champ.
-- **Serveur de musique** : l'audio Deezer est récupéré seulement depuis `cdns-preview.dzcdn.net` / `cdnt-preview.dzcdn.net`. Aucune clé API n'est exposée.
-- **Tests** : `npm run check` vérifie la syntaxe du script du jeu, les fonctions de sécurité et les garde-fous statiques (pas de nouvel `innerHTML` non autorisé, pas de gestionnaire inline).
+- **Safe rendering**: all text from outside (song names, Deezer search results, leaderboard names, save files) is shown with `textContent` or `replaceChildren`. The game never uses `eval`, `new Function`, `document.write` or inline HTML event handlers.
+- **Content-Security-Policy**: the worker adds a CSP header to every HTML page. The inline game script is allowed by its exact SHA-256 hash, not by `'unsafe-inline'`. So an injected script or an `onerror=` attribute is blocked by the browser. Images are limited to the site and official Deezer artwork (`cdn-images.dzcdn.net`, `e-cdns-images.dzcdn.net`).
+- **Other headers**: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`.
+- **Server validation** (`src/security.js`): length and control characters cleaned, song ids limited to `[A-Za-z0-9_.-]`, artwork limited to Deezer hosts over HTTPS, saves filtered and bounded (max 20 KB), score limited to 5000.
+- **Saves**: `POST /api/save` requires a Freebuff session and the same origin (`Origin`), `GET /api/save` requires a session. Responses are `Cache-Control: private, no-store`. Imported save files are limited to 50 KB and validated field by field.
+- **Music server**: Deezer audio is fetched only from `cdns-preview.dzcdn.net` / `cdnt-preview.dzcdn.net`. No API key is exposed.
+- **Tests**: `npm run check` checks the game script syntax, the security functions and the static guards (no new unauthorized `innerHTML`, no inline handler).
 
 ## Versions
 
-La dernière version de la branche `main` reçoit les correctifs de sécurité.
+The latest version of the `main` branch gets security fixes.
