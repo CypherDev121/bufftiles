@@ -1,68 +1,68 @@
-# Contribuer / Contributing
+# Contributing
 
-Merci de vouloir améliorer BuffTiles. Chaque modification et chaque nouvelle fonctionnalité passe par GitHub.
+Thanks for helping improve BuffTiles. Every change and every new feature goes through GitHub.
 
-## 1. Préparer
+## 1. Set up
 
 ```bash
-gh auth login          # une fois, avec le GitHub CLI
+gh auth login          # once, with the GitHub CLI
 npm install
 npm run dev            # http://localhost:8787
 ```
 
-## 2. Ouvrir une demande
+## 2. Open a request
 
-- Bug : onglet **Issues → Bug report**.
-- Nouvelle fonctionnalité : **Issues → Feature request**.
-- Faille de sécurité : voir [SECURITY.md](SECURITY.md), jamais en issue publique.
+- Bug: **Issues → Bug report** tab.
+- New feature: **Issues → Feature request**.
+- Security vulnerability: see [SECURITY.md](SECURITY.md), never in a public issue.
 
-Ou avec le CLI du projet :
+Or with the project CLI:
 
 ```bash
-npm run feature -- ma-fonction "Ma nouvelle fonctionnalité"   # branche feat/ma-fonction + issue
-npm run fix -- mon-bug "Corriger mon bug"                     # branche fix/mon-bug + issue
+npm run feature -- my-feature "My new feature"    # branch feat/my-feature + issue
+npm run fix -- my-bug "Fix my bug"                 # branch fix/my-bug + issue
 ```
 
-## 3. Modifier
+## 3. Make changes
 
-- Une branche = une modification.
-- Le jeu est dans `public/index.html` (HTML + CSS + JS inline, minifié). Le serveur est dans `src/worker.js`, `src/save.js` et `src/security.js`.
-- Après toute modification de `src/`, reconstruis : `npm run build` (ou `npm run check`, qui construit et teste).
-- Règle XSS : jamais de texte externe dans `innerHTML`. Utilise `mk()` / `textContent` / `replaceChildren`.
-- Toute nouvelle donnée envoyée au worker est validée dans `src/security.js` et testée dans `tests/`.
+- One branch = one change.
+- The game is in `public/index.html` (inline HTML + CSS + JS, minified). The server is in `src/worker.js`, `src/save.js` and `src/security.js`.
+- After any change in `src/`, rebuild: `npm run build` (or `npm run check`, which builds and tests).
+- XSS rule: never put external text in `innerHTML`. Use `mk()` / `textContent` / `replaceChildren`.
+- Every new value sent to the worker is validated in `src/security.js` and tested in `tests/`.
 
-## 4. Vérifier
+## 4. Check
 
 ```bash
 npm run check
 ```
 
-Cette commande construit `dist/worker.js`, vérifie la syntaxe du script du jeu et lance les tests de sécurité.
+This command builds `dist/worker.js`, checks the syntax of the game script and runs the security tests.
 
-## 5. Proposer
+## 5. Propose
 
 ```bash
 git add -A
-git commit -m "feat: ma fonctionnalité"
-npm run pr -- "Ma nouvelle fonctionnalité"     # push + pull request GitHub
+git commit -m "feat: my feature"
+npm run pr -- "My new feature"     # push + GitHub pull request
 ```
 
-La CI GitHub (`.github/workflows/ci.yml`) relance `npm run check` sur chaque pull request. Le merge dans `main` se fait après une CI verte.
+GitHub CI (`.github/workflows/ci.yml`) runs `npm run check` on every pull request. Merge into `main` after a green CI.
 
-## 6. Publier une version
+## 6. Publish a release
 
 ```bash
-npm run release -- 1.1.0        # tag v1.1.0 + release GitHub avec notes générées
+npm run release -- 1.1.0        # tag v1.1.0 + GitHub release with generated notes
 ```
 
-## Commandes du CLI
+## CLI commands
 
-| Commande | Effet |
+| Command | Effect |
 | --- | --- |
-| `node tools/bt.mjs build` | Construit `dist/worker.js` |
-| `node tools/bt.mjs check` | Build + syntaxe + tests |
-| `node tools/bt.mjs feature <slug> "Titre"` | Branche `feat/<slug>` + issue GitHub |
-| `node tools/bt.mjs fix <slug> "Titre"` | Branche `fix/<slug>` + issue GitHub |
-| `node tools/bt.mjs pr "Titre"` | Push + pull request |
-| `node tools/bt.mjs release <version>` | Tag + release GitHub |
-| `node tools/bt.mjs status` | État git + dépôt GitHub |
+| `node tools/bt.mjs build` | Build `dist/worker.js` |
+| `node tools/bt.mjs check` | Build + syntax + tests |
+| `node tools/bt.mjs feature <slug> "Title"` | Branch `feat/<slug>` + GitHub issue |
+| `node tools/bt.mjs fix <slug> "Title"` | Branch `fix/<slug>` + GitHub issue |
+| `node tools/bt.mjs pr "Title"` | Push + pull request |
+| `node tools/bt.mjs release <version>` | Tag + GitHub release |
+| `node tools/bt.mjs status` | Git status + GitHub repository |
